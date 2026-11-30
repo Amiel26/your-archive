@@ -34,7 +34,21 @@
 #site-nav .sn-links a:hover{color:#c0628a}
 #site-nav .sn-links a.on{color:#8e3a5d;border-bottom-color:#8e3a5d;font-weight:500}
 #site-nav .sn-acts{display:flex;gap:8px;align-items:center;font-size:12px;color:#2b1d24}
-#site-nav .sn-who{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#site-nav .sn-me{position:relative}
+#site-nav .sn-who{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #f1d3e0;border-radius:99px;padding:4px 10px 4px 4px;font:500 12px Inter,system-ui,sans-serif;color:#2b1d24;cursor:pointer;transition:border-color .2s}
+#site-nav .sn-who:hover,#site-nav .sn-who[aria-expanded="true"]{border-color:#c0628a}
+#site-nav .sn-av{width:26px;height:26px;border-radius:50%;background:#d4789c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none}
+#site-nav .sn-nm{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#site-nav .sn-caret{font-size:9px;color:#8a7480;transition:transform .2s}
+#site-nav .sn-who[aria-expanded="true"] .sn-caret{transform:rotate(180deg)}
+#site-nav .sn-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#fff;border:1px solid #f1d3e0;border-radius:10px;box-shadow:0 14px 40px rgba(43,29,36,.14);padding:6px;z-index:50}
+#site-nav .sn-menu[hidden]{display:none}
+#site-nav .sn-mh{padding:10px 12px 10px;border-bottom:1px solid #f6e2ea;margin-bottom:4px}
+#site-nav .sn-mh b{display:block;font-size:13px;color:#2b1d24;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#site-nav .sn-mh small{display:block;font-size:11px;color:#8a7480;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#site-nav .sn-mi{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:9px 12px;font:13px Inter,system-ui,sans-serif;color:#2b1d24;cursor:pointer}
+#site-nav .sn-mi:hover,#site-nav .sn-mi:focus-visible{background:#fdf1f5;color:#8e3a5d;outline:none}
+#site-nav .sn-mi.out{color:#a3262f;border-top:1px solid #f6e2ea;border-radius:0 0 6px 6px;margin-top:4px}
 #site-nav .sn-btn{display:inline-block;border-radius:6px;padding:8px 14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;line-height:1.2;transition:background .2s,border-color .2s;white-space:nowrap}
 #site-nav .sn-btn.fill{background:#d4789c;color:#fff;border:1px solid #d4789c}
 #site-nav .sn-btn.fill:hover{background:#c0628a;border-color:#c0628a}
@@ -70,12 +84,45 @@
         `<div class="sn-links">${links.map(([t, h]) => `<a href="${h}"${h === here ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</div>` +
         `<div class="sn-acts">` +
           (u
-            ? `<a class="sn-who" href="customer-my-reservations.html" title="${esc(u.name)}">${esc(u.name)}</a><button type="button" class="sn-btn line" id="lo">Log out</button>`
+            ? `<div class="sn-me"><button type="button" class="sn-who" id="sn-who" aria-haspopup="true" aria-expanded="false" aria-controls="sn-menu" title="${esc(u.name)}">` +
+                `<span class="sn-av" aria-hidden="true">${esc(initials(u.name || u.email))}</span><span class="sn-nm">${esc(first(u.name) || u.email)}</span><span class="sn-caret" aria-hidden="true">▼</span></button>` +
+                `<div class="sn-menu" id="sn-menu" role="menu" hidden>` +
+                  `<div class="sn-mh"><b>${esc(u.name || '')}</b><small>${esc(u.email || '')}</small></div>` +
+                  `<a class="sn-mi" role="menuitem" href="customer-my-reservations.html">My reservations</a>` +
+                  `<a class="sn-mi" role="menuitem" href="customer-availability.html">Book a camera</a>` +
+                  `<button type="button" class="sn-mi out" role="menuitem" id="lo">Log out</button>` +
+                `</div></div>`
             : `<a class="sn-btn line" href="customer-sign-in-create-account.html#login">Log in</a>`) +
           `<a class="sn-btn fill" href="customer-availability.html">Book a Camera</a>` +
         `</div>` +
       `</div>`;
   }
+
+  const initials = n => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+  const first = n => String(n || '').trim().split(/\s+/)[0] || '';
+
+  // Account dropdown: open/close on the name button, close on outside click or Escape
+  function menu(open) {
+    const b = document.getElementById('sn-who'), m = document.getElementById('sn-menu');
+    if (!b || !m) return;
+    const on = open === undefined ? m.hidden : open;
+    m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { const f = m.querySelector('.sn-mi'); if (f) f.focus(); }
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    if (e.target.closest('#sn-who')) { menu(); return; }
+    if (!e.target.closest('#sn-menu')) menu(false);
+  });
+  document.addEventListener('keydown', e => {
+    const m = document.getElementById('sn-menu');
+    if (!m || m.hidden) return;
+    if (e.key === 'Escape') { menu(false); document.getElementById('sn-who').focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const it = [...m.querySelectorAll('.sn-mi')], i = it.indexOf(document.activeElement);
+      e.preventDefault(); it[(i + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus();
+    }
+  });
 
   // Log out. Pages that load customer-auth.js handle #lo themselves (capture phase, runs first).
   document.addEventListener('click', async e => {

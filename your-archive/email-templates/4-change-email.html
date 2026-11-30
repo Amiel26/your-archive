@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Archive</title></head>
+<body style="margin:0;padding:0;background:#fdf1f5">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0">Confirm the change to your Your Archive email.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fdf1f5">
+    <tr><td align="center" style="padding:32px 16px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px">
+        <tr><td style="padding:0 0 18px;font:italic 26px Georgia,'Times New Roman',serif;color:#2b1d24">Your Archive</td></tr>
+        <tr><td style="background:#ffffff;border:1px solid #f1d3e0;border-radius:12px;padding:32px 30px">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <tr><td style="padding:0 0 14px;font:24px/1.25 Georgia,'Times New Roman',serif;color:#2b1d24">Confirm your new email</td></tr>
+            <tr><td style="padding:0 0 18px;font:15px/1.6 Arial,Helvetica,sans-serif;color:#4a3640">Hi{{ if .Data.full_name }} {{ .Data.full_name }}{{ end }},<br><br>You asked to change the email on your Your Archive account from <b>{{ .Email }}</b> to <b>{{ .NewEmail }}</b>. Click below to confirm.</td></tr>
+          <tr><td style="padding:8px 0 24px">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>
+              <td style="border-radius:6px;background:#d4789c">
+                <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:13px 26px;font:600 15px Arial,Helvetica,sans-serif;color:#ffffff;text-decoration:none;border-radius:6px">Confirm new email</a>
+              </td></tr></table>
+          </td></tr>
+          <tr><td style="padding:0 0 20px;font:13px/1.5 Arial,Helvetica,sans-serif;color:#8a7480">
+            If the button doesn't work, copy this link into your browser:<br>
+            <a href="{{ .ConfirmationURL }}" style="color:#c0628a;word-break:break-all">{{ .ConfirmationURL }}</a>
+          </td></tr>
+            
+            <tr><td style="border-top:1px solid #f1d3e0;padding:16px 0 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#8a7480">If you didn't ask for this change, ignore this email and your account keeps its current address. You may also want to change your password.</td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:18px 4px 0;font:12px/1.6 Arial,Helvetica,sans-serif;color:#8a7480">
+          Your Archive · Camera rental<br>
+          <a href="https://your-archive-mu.vercel.app" style="color:#c0628a">your-archive-mu.vercel.app</a> · Questions? Just reply to this email.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
