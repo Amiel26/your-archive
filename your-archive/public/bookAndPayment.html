@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curatorial Reservation &amp; Custody Protocol — Your Archive</title>
+<script src="site-nav.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fdf1f5;--bg2:#fbe8f0;--card:#fff;--ink:#2b1d24;--mut:#8a7480;--acc:#d4789c;--accd:#c0628a;--deep:#8a2d55;--line:#f1d3e0;
@@ -112,13 +113,15 @@ nav ul a:hover{color:#c0628a}
 nav ul a.cur{color:#8e3a5d;border-bottom-color:currentColor}
 html{scroll-behavior:smooth}
 </style>
+<style>
+.terms{max-height:320px;overflow:auto;border:1px solid #ead3dc;border-radius:10px;padding:14px 18px;margin-bottom:14px;font-size:13px;line-height:1.55;background:#fff}
+.terms h4{margin:16px 0 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--deep,#8a3452)}
+.terms h4:first-child{margin-top:0}.terms ul{margin:0;padding-left:18px}.terms li{margin:4px 0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+</style>
 </head>
 <body>
-<nav>
- <a class="logo" href="landingPage.html">Your Archive</a>
- <ul><li><a href="cameraRent.html">Explore Cameras</a></li><li><a href="photoArchive.html">Photography Archive</a></li><li><a href="landingPage.html#how">How It Works</a></li><li><a href="cameraDetails.html#book">Pricing &amp; Accessories</a></li><li><a href="bookAndPayment.html" class="cur">My Bookings</a></li><li><a href="landingPage.html#admin">Admin Portal</a></li></ul>
- <a class="btn" href="cameraRent.html">Archive Account / Book Now</a>
-</nav>
+<header id="site-nav"></header>
 
 <main>
  <div class="top">
@@ -129,7 +132,7 @@ html{scroll-behavior:smooth}
  <div class="stepper">
   <div class="st done"><span class="n">✓</span><div><small>STEP 01</small><b>Equipment &amp; Dates</b></div></div>
   <div class="st cur"><span class="n">2</span><div><small>STEP 02 <span class="vb">VERIFIED</span></small><b>ID Verification</b></div></div>
-  <div class="st"><span class="n">3</span><div><small>STEP 03</small><b>Dispatch &amp; Insurance</b></div></div>
+  <div class="st"><span class="n">3</span><div><small>STEP 03</small><b>Pick-up &amp; Terms</b></div></div>
   <div class="st"><span class="n">4</span><div><small>STEP 04</small><b>Secure Payment</b></div></div>
  </div>
 
@@ -143,29 +146,89 @@ html{scroll-behavior:smooth}
    </section>
 
    <section class="panel">
-    <h2>Dispatch &amp; Handover Method</h2>
-    <p class="lead">Select custodial chain for transport from the temperature-controlled optical facility.</p>
+    <h2>Pick-up or Delivery</h2>
+    <p class="lead">Choose how you would like to receive the unit.</p>
     <div class="opts">
-     <button class="opt on" data-d="35" aria-pressed="true"><span class="radio"></span>
-      <span class="k">🚚 WHITE-GLOVE COURIER</span><b>Direct to Studio / Location</b>
-      <p>Secured transit vehicle with active anti-vibration casing and biometric custody signing.</p>
-      <span class="f"><span>Metro Transit: 2 Hours</span><span>$35.00</span></span></button>
-     <button class="opt" data-d="0" aria-pressed="false"><span class="radio"></span>
-      <span class="k">🏛 VAULT ATELIER PICKUP</span><b>Atelier Archive Flagship</b>
-      <p>Collect directly at 740 Broadway Vault Suites. Includes 30-minute optical bench calibration check.</p>
-      <span class="f"><span>Available 08:30 AM</span><span>Complimentary</span></span></button>
+     <button class="opt on" data-m="pickup" aria-pressed="true"><span class="radio"></span>
+      <span class="k">🏬 PICK-UP</span><b>Pick up from Your Archive</b>
+      <p>Collect the unit yourself. Pick-up starts from 7:00 AM on your first day, and the return is due by 11:00 PM on your last day.</p>
+      <span class="f"><span>Free</span><span>No delivery fee</span></span></button>
+     <button class="opt" data-m="delivery" aria-pressed="false"><span class="radio"></span>
+      <span class="k">🛵 DELIVERY</span><b>Delivery via Lalamove</b>
+      <p>Booked exclusively by Your Archive. The delivery fee is shouldered by the renter.</p>
+      <span class="f"><span>Booked by the owner</span><span>Fee paid by renter</span></span></button>
     </div>
-    <div class="addr" id="addr"><div>📍 <b>Dispatched Destination: Studio 4B</b><br>540 W 26th Street, Chelsea Arts Building, New York, NY 10001</div><button class="lnk" onclick="editAddr()">Edit Address</button></div>
+    <div class="addr" id="addr"></div>
    </section>
 
    <section class="panel">
-    <h2>✎ Archival Equipment Agreement &amp; Bond</h2>
-    <p class="lead">Medium format sensors and cinema elements require specialized handling under clean-room protocol standards.</p>
-    <div class="agree">
-     <label><input type="checkbox" class="chk" checked><span><b>Tier-1 Curatorial Insurance Declaration:</b> I acknowledge and accept the comprehensive equipment protection coverage ($75 included). Zero deductible applies for certified transit accidents and mechanical shutter degradation.</span></label>
-     <label><input type="checkbox" class="chk" checked><span><b>Security Deposit Pre-Authorization ($500.00 Hold):</b> A temporary hold will be placed upon checkout and automatically released within 24 hours of optical lens element and sensor return inspection.</span></label>
+    <h2>✎ Terms &amp; Conditions Agreement</h2>
+    <p class="lead">Please read the terms below carefully. You must agree to all of them to continue.</p>
+    <div class="terms" tabindex="0" aria-label="Terms and conditions">
+     <h4>Requirements</h4>
+     <ul>
+      <li>Renter must submit two (2) valid government-issued IDs and recent proof of billing or online transaction providing your name and address.</li>
+      <li>All details must be authentic and must belong to the account holder.</li>
+      <li>Links of two (2) active social media accounts for identity verification.</li>
+      <li>Registered mobile number linked to an active GCash account, which must match the submitted personal information and proof of payment.</li>
+     </ul>
+     <h4>Contract</h4>
+     <ul>
+      <li>Your Archive will provide a digital copy of the contract.</li>
+      <li>The renter is required to carefully <b>review</b> and <b>sign</b> the contract to confirm and finalize the booking.</li>
+     </ul>
+     <h4>Files and data</h4>
+     <ul>
+      <li>Customers must ensure all photos and videos are fully transferred before returning the unit.</li>
+      <li><b>We are not liable for any loss or deletion of files after return.</b></li>
+     </ul>
+     <h4>Picture verification</h4>
+     <ul><li>The renter is required to submit a clear photo of themselves holding their two (2) valid government-issued IDs for verification purposes.</li></ul>
+     <h4>Down payment</h4>
+     <ul>
+      <li>A <b>50% down payment</b> is required to secure and confirm the booking slot.</li>
+      <li>The down payment is <b>strictly non-refundable</b>.</li>
+      <li>The remaining balance must be fully settled no later than one (1) day before the scheduled pick-up date.</li>
+     </ul>
+     <h4>Security deposit</h4>
+     <ul>
+      <li>A <b>₱1,000</b> security deposit per unit is required prior to the release of the unit.</li>
+      <li>The deposit will be fully refundable upon successful inspection of the returned unit, <b>provided that no damage, loss, or missing accessories are found.</b></li>
+     </ul>
+     <h4>Cancellation and rescheduling</h4>
+     <ul>
+      <li>Cancellations and rescheduling are not permitted, except in cases of verified emergencies or natural disasters.</li>
+      <li>The down payment is strictly non-refundable if the customer fails to comply with the agreed terms and conditions.</li>
+     </ul>
+     <h4>Travel consideration</h4>
+     <ul><li>For both domestic and international travel, clients are advised to book an additional rental day to accommodate possible flight delays, ensuring smooth coordination for both the renter and the company.</li></ul>
+     <h4>Purpose of use</h4>
+     <ul><li>The renter must clearly disclose the intended use of the unit. <b>Be transparent.</b></li></ul>
+     <h4>Rental period</h4>
+     <ul>
+      <li>For a <b>1-day rental</b>, the rental period begins at 7:00 AM and ends at 11:00 PM on the same day. Pick-up may be scheduled anytime between 7:00 AM and 11:00 PM, but the <b>return time remains strictly fixed at 11:00 PM</b>.</li>
+      <li>For <b>2-day or longer rentals</b>, the rental period starts at 7:00 AM on the first day and ends at 11:00 PM on the last day of the agreed rental period.</li>
+      <li>Earlier pick-up times may be accommodated depending on availability.</li>
+     </ul>
+     <h4>Unit release &amp; return</h4>
+     <ul>
+      <li>Clients may choose pick-up or delivery via Lalamove, which must be booked exclusively by the owner. All delivery fees shall be shouldered by the renter.</li>
+      <li>A 20-minute grace period is allowed for pick-ups. Failure to claim the unit within the agreed schedule will result in forfeiture of the booking with no refund.</li>
+      <li>For returns, clients may return the unit to Your Archive or opt for delivery arranged by the owner using Lalamove.</li>
+      <li>A 20-minute grace period is also granted for returns. Delays beyond this period may be subject to additional charges.</li>
+     </ul>
+     <h4>Legal rights</h4>
+     <ul>
+      <li>Your Archive reserves the right to refuse service or cancel any booking at its sole discretion if any terms and conditions are violated.</li>
+      <li><b>All files and personal information collected are treated as strictly confidential and are used solely for legal purposes only.</b></li>
+     </ul>
     </div>
-    <div class="foot"><a href="#">Read Complete Archival Custody Charter</a><span>✓ Underwritten by Lloyd’s Fine Spec</span></div>
+    <div class="agree">
+     <label><input type="checkbox" class="chk"><span><b>Terms &amp; Conditions:</b> I have read the terms above and agree to them.</span></label>
+     <label><input type="checkbox" class="chk"><span><b>Down payment and balance:</b> I understand the 50% down payment is strictly non-refundable, and the remaining balance is due no later than one (1) day before pick-up.</span></label>
+     <label><input type="checkbox" class="chk"><span><b>Verification:</b> I will submit two (2) valid government-issued IDs, proof of billing, and a clear photo of myself holding my IDs.</span></label>
+    </div>
+    <div class="foot"><span>Your Archive will provide a digital copy of the contract for you to review and sign.</span></div>
    </section>
 
    <section class="panel">
@@ -184,23 +247,20 @@ html{scroll-behavior:smooth}
   </div>
 
   <aside class="panel sum">
-   <div class="hd"><div><span class="eyebrow" style="color:var(--deep)">Rental Dossier</span><h2 style="font-size:21px;margin-top:2px">Booking Summary</h2></div><span class="tagb">3-Day Vault Window</span></div>
-   <div class="it"><div class="thumb">📷</div><div style="flex:1"><h3>Hasselblad X2D 100C <span>$555.00</span></h3><small>100MP BSI CMOS Medium Format</small><small>📅 Oct 14, 2024 — Oct 17, 2024 (3 Days @ $185/d)</small><span class="mini">Condition: Archival Pristine</span><span class="mini">Calibrated: Oct 02</span></div></div>
+   <div class="hd"><div><span class="eyebrow" style="color:var(--deep)">Rental Dossier</span><h2 style="font-size:21px;margin-top:2px">Booking Summary</h2></div><span class="tagb">3-Day Rental</span></div>
+   <div class="it"><div class="thumb">📷</div><div style="flex:1"><h3>EOS R50 (RF-S18-45mm) <span>₱5,400.00</span></h3><small>Mirrorless camera kit</small><small>📅 Nov 28, 2026 — Nov 30, 2026 (3 Days @ ₱1,800/d)</small><span class="mini">Condition: Archive Mint 9.9</span></div></div>
    <div class="rows">
-    <span class="eyebrow">Selected Optical Accompaniments</span>
-    <div class="r"><span>○ XCD 38mm f/2.5 V Lens</span><span>$195.00</span></div>
-    <div class="r"><span>▣ Protective Pelican Air Hardcase</span><span class="inc">Included</span></div>
-    <div class="r"><span>⛉ Comprehensive Protection (Tier-1)</span><span>$75.00</span></div>
+    <div class="r"><span>Rental (3 days × ₱1,800)</span><span>₱5,400.00</span></div>
+    <div class="r"><span id="dl">Pick-up</span><span id="sd">Free</span></div>
    </div>
+   <div class="tot"><span>Total Rental Amount</span><b id="tot">₱5,400.00</b></div>
    <div class="rows">
-    <div class="r"><span>Subtotal Equipment &amp; Glass</span><span>$825.00</span></div>
-    <div class="r"><span>Vault Courier Dispatch (Climate Van)</span><span id="sd">$35.00</span></div>
-    <div class="r"><span>NYS Curatorial Equipment Surtax (8.34%)</span><span>$68.80</span></div>
+    <div class="r"><span>Due now: 50% down payment (non-refundable)</span><span id="dn">₱2,700.00</span></div>
+    <div class="r"><span>Balance, due 1 day before pick-up</span><span id="bal">₱2,700.00</span></div>
    </div>
-   <div class="tot"><span>Total Reservation Amount</span><b id="tot">$928.80</b></div>
-   <div class="hold"><b>ⓘ Refundable Security Hold: $500.00</b>Pre-authorized hold only. Will not be settled from card unless structural defect is logged upon post-production return.</div>
-   <button class="btn big" id="go">🔒 Confirm &amp; Authorize Reservation (<span id="tot2">$928.80</span>)</button>
-   <p class="fine">By confirming, you execute the Archival Custody Contract &amp; Pre-authorization Hold.</p>
+   <div class="hold"><b>ⓘ Security Deposit: ₱1,000.00</b>Required before the unit is released. Fully refundable after inspection of the returned unit, provided no damage, loss, or missing accessories are found.</div>
+   <button class="btn big" id="go" disabled>🔒 Confirm &amp; Submit Reservation (<span id="tot2">₱2,700.00</span> down payment)</button>
+   <p class="fine">By confirming, you agree to the Terms &amp; Conditions.</p>
    <div class="trust"><div>🔒<b>256-bit SSL</b><span>Stripe Vault Escrow</span></div><div>✓<b>Archival Certified</b><span>Laser Bench Tested</span></div><div>☎<b>24/7 Concierge</b><span>Production Assist</span></div></div>
   </aside>
  </div>
@@ -214,23 +274,30 @@ html{scroll-behavior:smooth}
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const money=n=>'$'+n.toFixed(2);
+const money=n=>'₱'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
-let ship=35;
-function totals(){const t=825+ship+68.8;$('#tot').textContent=$('#tot2').textContent=money(t);$('#sd').textContent=ship?money(ship):'Complimentary';
- $('.rows .r span#sd').parentElement.firstElementChild.textContent=ship?'Vault Courier Dispatch (Climate Van)':'Vault Atelier Pickup'}
-$$('.opt').forEach(o=>o.onclick=()=>{$$('.opt').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});o.classList.add('on');o.setAttribute('aria-pressed','true');ship=+o.dataset.d;
- $('#addr').innerHTML=ship?'<div>📍 <b>Dispatched Destination: Studio 4B</b><br>540 W 26th Street, Chelsea Arts Building, New York, NY 10001</div><button class="lnk" onclick="editAddr()">Edit Address</button>':'<div>📍 <b>Pickup: Atelier Archive Flagship</b><br>740 Broadway Vault Suites, New York, NY · Available 08:30 AM</div>';totals()});
-function editAddr(){const a=prompt('Enter new dispatch address:','540 W 26th Street, Chelsea Arts Building, New York, NY 10001');if(a){$('#addr div').innerHTML='📍 <b>Dispatched Destination: Studio 4B</b><br>'+a.replace(/[<>&]/g,'');toast('Address updated')}}
+const TOTAL=5400,DOWN=TOTAL/2;   // sample booking: EOS R50, 3 days x P1,800
+let mode='pickup',dAddr='';
+function renderAddr(){
+ $('#addr').innerHTML=mode==='pickup'
+  ?'<div>📍 <b>Pick-up</b><br>Pick-up time and location are confirmed by Your Archive once your booking is approved.</div>'
+  :'<div>📍 <b>Lalamove delivery address</b><br>'+(dAddr?esc(dAddr):'Add the address where the unit should be delivered.')+'</div><button class="lnk" onclick="editAddr()">'+(dAddr?'Edit Address':'Add Address')+'</button>'}
+function totals(){
+ $('#tot').textContent=money(TOTAL);$('#dn').textContent=$('#tot2').textContent=money(DOWN);$('#bal').textContent=money(TOTAL-DOWN);
+ $('#dl').textContent=mode==='pickup'?'Pick-up':'Delivery via Lalamove';$('#sd').textContent=mode==='pickup'?'Free':'Fee quoted by owner'}
+$$('.opt').forEach(o=>o.onclick=()=>{$$('.opt').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});o.classList.add('on');o.setAttribute('aria-pressed','true');mode=o.dataset.m;renderAddr();totals()});
+function editAddr(){const a=prompt('Enter your delivery address:',dAddr);if(a&&a.trim()){dAddr=a.trim();renderAddr();toast('Address saved')}}
 $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));['card','apple','wire'].forEach(k=>$('#p-'+k).hidden=k!==t.dataset.p)});
 const drop=$('#drop'),file=$('#file');
 drop.onclick=()=>file.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
 file.onchange=()=>{const f=file.files[0];if(!f)return;if(f.size>25*1048576){toast('File exceeds 25MB');file.value='';return}
  drop.classList.add('has');$('#dropT').textContent='✓ '+f.name;$('#dropS').textContent=(f.size/1048576).toFixed(2)+' MB attached — click to replace'};
 const chks=$$('.chk'),go=$('#go');
-chks.forEach(c=>c.onchange=()=>go.disabled=!chks.every(x=>x.checked));
-go.onclick=()=>toast('Reservation authorized — confirmation sent to studio account');
-totals();
+const gate=()=>{go.disabled=!chks.every(x=>x.checked)};
+chks.forEach(c=>c.onchange=gate);
+go.onclick=()=>{if(mode==='delivery'&&!dAddr)return toast('Please add your delivery address');toast('Reservation submitted. Your Archive will confirm with you shortly.')};
+renderAddr();totals();gate();
 </script>
 </body>
 </html>

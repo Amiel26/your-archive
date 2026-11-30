@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camera availability — Your Archive</title>
+<script src="site-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="customer-auth.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fcf1f3;--side:#f9e7eb;--card:#f8e6ea;--line:#efcdd6;--ink:#2a1c22;--mut:#85707a;--mar:#8a3452;--mar2:#6f2842;--wh:#fffafb;--serif:"Playfair Display",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 var(--sans);background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none;cursor:pointer}button{font:inherit;cursor:pointer}
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mar)}
+h1,h2,h3{font-family:var(--serif);font-weight:400}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15}
+.btn{display:inline-block;background:var(--mar);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:500 13px var(--sans);transition:background .2s;text-align:center}.btn:hover{background:var(--mar2)}
+.btn.o{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.o:hover{border-color:var(--mar)}
+.btn.sm{padding:6px 12px;font-size:12px}.btn.full{width:100%;padding:12px}
+.pill{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.p-g{background:#d9f2e0;color:#1e6b3a}.p-a{background:#fdebc8;color:#8a5a10}.p-b{background:#dbe8fb;color:#1f4f99}.p-r{background:#fbd9dc;color:#a3262f}.p-n{background:#e6e3e6;color:#555}.p-o{background:#f8e0cc;color:#8a4a10}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}.stat small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mar);display:block}.stat b{font:400 28px var(--serif)}
+.tblw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--wh)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-align:left;padding:14px;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+.tbl td{padding:14px;border-bottom:1px solid #f4dde3;font-size:13px;vertical-align:middle}
+.tbl tr:last-child td{border:0}.tbl tbody tr:hover{background:#fdf3f5}.tbl tr.sel{background:#fbe9ee}
+.lnk{font-size:12px;color:var(--ink)}.lnk:hover{color:var(--mar);text-decoration:underline}.lnk.b{font-weight:600}.dot{color:var(--mut);margin:0 6px}
+input,select,textarea{font:13px var(--sans);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;width:100%}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--mar)}
+input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:var(--mar)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.f2{grid-column:1/-1}
+@media(max-width:620px){.g2{grid-template-columns:1fr}}
+.note{border:1px dashed #d9d38a;background:#fffde8;color:#55503a;border-radius:6px;padding:12px 16px;font-size:12px;margin-top:18px}
+.mdl{position:fixed;inset:0;background:rgba(42,28,34,.45);display:none;align-items:center;justify-content:center;z-index:90;padding:20px;overflow:auto}.mdl.on{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:22px;width:min(480px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.mbox h3{font-size:22px;margin-bottom:12px}.mact{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.rowl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f4dde3;font-size:13px}.rowl span:first-child{color:var(--mut)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:all .35s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
+.thumb{width:50px;height:40px;border:1px dashed #cfa6b3;border-radius:6px;background:#efdde2 center/cover;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut)}
+.phbox{border:1px dashed #cfa6b3;background:#f4e4e8 center/cover;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin:22px 0}.tabs a{padding:8px 0;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs a.on{color:var(--mar);border-color:var(--mar)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.chip{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-size:12px;color:var(--ink);transition:all .2s}.chip:hover{border-color:var(--mar)}.chip.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+:focus-visible{outline:2px solid var(--mar);outline-offset:2px}
+/* admin shell */
+.adm{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:30px 26px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .logo{font:italic 400 28px var(--serif)}.side small{display:block;margin:14px 0 30px;font-size:10px;letter-spacing:.2em;color:var(--mar)}
+.side a{padding:9px 0;font-size:14px;color:#4a3640}.side a.on{color:var(--mar);border-bottom:2px solid var(--mar);font-weight:500}.side a:hover{color:var(--mar)}
+.side .out{margin-top:auto}
+.adm main{padding:36px 4vw 60px;min-width:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+@media(max-width:860px){.adm{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:6px 18px;padding:14px 5vw}.side small{display:none}.side .out{margin:0}}
+/* customer shell */
+#top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 5vw;border-bottom:1px solid var(--line);background:rgba(252,241,243,.95);position:sticky;top:0;z-index:30;backdrop-filter:blur(6px);flex-wrap:wrap}
+.clogo{font:italic 400 22px/1.05 var(--serif)}
+#top nav{display:flex;gap:26px;flex-wrap:wrap}#top nav a{font-size:13px;color:#4a3640;padding:4px 0;border-bottom:1.5px solid transparent}#top nav a.on{color:var(--mar);border-color:var(--mar)}#top nav a:hover{color:var(--mar)}
+#top .acts{display:flex;gap:10px;align-items:center;font-size:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 5vw 70px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line)}
+.cal .h{font-size:10px;letter-spacing:.1em;color:var(--mut);padding:10px;border:1px solid #f4dde3;background:#fdf6f7}
+.cal .c{min-height:76px;padding:8px;border:1px solid #f4dde3;background:#fffafb;cursor:pointer;font-size:13px;transition:background .15s}
+.cal .c:hover{background:#fdeef2}.cal .c small{display:block;font-size:11px;color:var(--mut)}.cal .c b{font-weight:600}
+.cal .c.p{background:#f6e9ec;color:#b9a4ac;cursor:not-allowed}.cal .c.r{background:#f6cfdb;cursor:not-allowed}
+.cal .c.s{background:var(--mar);color:#fff}.cal .c.s small{color:#f3d3de}.cal .c.z{background:transparent;cursor:default;border-color:#f7e6ea}
+.lg{display:flex;gap:18px;font-size:12px;margin-top:20px;flex-wrap:wrap}.lg i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px;background:#fffafb}
+@media(max-width:700px){.cal .c{min-height:56px;padding:4px}.cal .c small{font-size:9px}}</style></head><body>
+<header id="site-nav"></header><div class="wrap"><div class="eyebrow" style="color:var(--mut)">CHECK BEFORE YOU BOOK</div><h1 style="margin:4px 0 0">Camera availability</h1>
+<div class="chips" id="chips" style="margin:22px 0 28px"></div>
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start" class="lay">
+<div class="cc"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><h2 id="mt" style="font-size:26px"></h2><div style="display:flex;gap:8px"><button class="btn o sm" id="pv" aria-label="Previous month">‹</button><button class="btn o sm" id="nx" aria-label="Next month">›</button></div></div>
+<div class="cal" id="cal"></div><div class="lg"><span><i></i>Available</span><span><i style="background:var(--mar);border-color:var(--mar)"></i>Your selection</span><span><i style="background:#f6cfdb"></i>Reserved</span><span><i style="background:#f6e9ec"></i>Past</span></div></div>
+<div class="cc" id="panel"></div></div></div><style>@media(max-width:860px){.lay{grid-template-columns:1fr!important}}</style>
+<script>
+const TODAY=new Date(Date.now()+8*36e5).toISOString().slice(0,10),KEY='yourArchive.rental.v1';
+const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso=n=>'₱'+Math.round(Number(n)).toLocaleString('en-US');
+const SEED=()=>({
+ cams:[
+ {id:'#ARC-R50',name:'EOS R50',abbr:'R50',lens:'RF-S18-45mm',cat:'Mirrorless',day:1800,week:9500,status:'Available',img:''},
+ {id:'#ARC-X-A3',name:'Fujifilm X-A3',abbr:'X-A3',lens:'',cat:'Mirrorless',day:1500,week:8000,status:'Rented out',img:''},
+ {id:'#ARC-Pocket3',name:'DJI Osmo Pocket 3',abbr:'Pocket 3',lens:'',cat:'Vlogging',day:1200,week:6500,status:'Rented out',img:''},
+ {id:'#ARC-Action4',name:'DJI Osmo Action 4',abbr:'Action 4',lens:'',cat:'Action',day:900,week:4800,status:'Available',img:''},
+ {id:'#ARC-FZ55',name:'Kodak PIXPRO FZ55',abbr:'FZ55',lens:'',cat:'Point-and-shoot',day:500,week:2600,status:'Available',img:''}],
+ custs:[
+ {name:'Maria Santos',mobile:'0917 000 0001',email:'maria@email.com',pw:'password',joined:'Aug 2026',id:'Verified',bookings:7,spent:21400,checks:[1,1,1,1,1],prior:5,address:'Baliuag, Bulacan'},
+ {name:'Jon Dela Cruz',mobile:'0917 000 0002',email:'jon@email.com',pw:'password',joined:'Oct 2026',id:'Pending',bookings:1,spent:0,checks:[1,1,0,0,1],prior:0,address:'San Ildefonso, Bulacan'},
+ {name:'Carla Reyes',mobile:'0917 000 0003',email:'carla@email.com',pw:'password',joined:'Sep 2026',id:'Verified',bookings:3,spent:11200,checks:[1,1,1,1,1],prior:2,address:'Candaba, Pampanga'},
+ {name:'Paolo Lim',mobile:'0917 000 0004',email:'paolo@email.com',pw:'password',joined:'Nov 2026',id:'Pending',bookings:1,spent:0,checks:[1,0,0,1,0],prior:0,address:'Welcome Rotonda, QC'},
+ {name:'Ana Villanueva',mobile:'0917 000 0005',email:'ana@email.com',pw:'password',joined:'Jul 2026',id:'Verified',bookings:5,spent:18900,checks:[1,1,1,1,1],prior:4,address:'Baliuag, Bulacan'}],
+ res:[
+ {ref:'#0415',cust:'Jon Dela Cruz',cam:'#ARC-Action4',s:'2026-11-22',e:'2026-11-24',total:2700,pay:'Unpaid',st:'Pending'},
+ {ref:'#0412',cust:'Maria Santos',cam:'#ARC-R50',s:'2026-11-28',e:'2026-11-30',total:5400,pay:'Deposit paid',st:'Confirmed'},
+ {ref:'#0402',cust:'Paolo Lim',cam:'#ARC-FZ55',s:'2026-12-06',e:'2026-12-08',total:1500,pay:'Unpaid',st:'Pending'},
+ {ref:'#0398',cust:'Maria Santos',cam:'#ARC-Pocket3',s:'2026-11-18',e:'2026-11-22',total:6000,pay:'Paid',st:'Out now'},
+ {ref:'#0390',cust:'Carla Reyes',cam:'#ARC-X-A3',s:'2026-11-15',e:'2026-11-19',total:4500,pay:'Paid',st:'Overdue'},
+ {ref:'#0388',cust:'Ana Villanueva',cam:'#ARC-R50',s:'2026-11-10',e:'2026-11-12',total:5400,pay:'Paid',st:'Returned'},
+ {ref:'#0420',cust:'Ana Villanueva',cam:'#ARC-R50',s:'2026-11-24',e:'2026-11-26',total:5400,pay:'Paid',st:'Confirmed'},
+ {ref:'#0351',cust:'Maria Santos',cam:'#ARC-X-A3',s:'2026-10-04',e:'2026-10-06',total:4500,pay:'Paid',st:'Returned'}],
+ pays:[
+ {ref:'#0415',cust:'Jon Dela Cruz',type:'50% down payment',method:'GCash',amt:1350,st:'Awaiting proof'},
+ {ref:'#0412',cust:'Maria Santos',type:'Security deposit',method:'Cash',amt:1000,st:'Paid'},
+ {ref:'#0402',cust:'Paolo Lim',type:'50% down payment',method:'Bank transfer',amt:750,st:'Awaiting proof'},
+ {ref:'#0398',cust:'Maria Santos',type:'Rental',method:'GCash',amt:6000,st:'Paid'},
+ {ref:'#0388',cust:'Ana Villanueva',type:'Deposit refund',method:'GCash',amt:1000,st:'Refund due'}],
+ photos:{
+  pub:[{id:1,title:'Archival Portrait No. 04',cam:'EOS R50',type:'Stills',img:''},{id:2,title:'Brutalist Pavilion Study',cam:'Fujifilm X-A3',type:'Stills',img:''},{id:3,title:'Pocket 3 Field Test',cam:'DJI Osmo Pocket 3',type:'Motion',img:''}],
+  sub:[{id:4,title:'Dune Light',by:'Carla Reyes',cam:'Kodak PIXPRO FZ55'},{id:5,title:'Harbor at Dawn',by:'Ana Villanueva',cam:'EOS R50'}],
+  slides:[{tag:'FASHION PHOTOGRAPHY',title:'Vogue Italia: Terra Nova',img:''},{tag:'ARCHITECTURE PHOTOGRAPHY',title:'Monolithic Echoes',img:''},{tag:'STREET PHOTOGRAPHY',title:'Rain in the Marais',img:''}]},
+ session:{admin:false,cust:null},draft:null,seq:420,flash:''});
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.cams)D=SEED();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Storage full — try a smaller image')}};
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2600)}
+if(D.flash){const f=D.flash;D.flash='';save();setTimeout(()=>toast(f),300)}
+/* dates */
+const D0=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),addD=(s,n)=>iso(new Date(D0(s).getTime()+n*864e5));
+const nd=(s,e)=>Math.round((D0(e)-D0(s))/864e5)+1;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONF=['January','February','March','April','May','June','July','August','September','October','November','December'],DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fd=(s,e)=>{const a=D0(s),b=D0(e),m1=MON[a.getUTCMonth()],m2=MON[b.getUTCMonth()];return s===e?`${m1} ${a.getUTCDate()}`:m1===m2?`${m1} ${a.getUTCDate()}–${b.getUTCDate()}`:`${m1} ${a.getUTCDate()}–${m2} ${b.getUTCDate()}`};
+/* lookups */
+const cam=id=>D.cams.find(c=>c.id===id)||{name:'?',abbr:'?',day:0,week:0};
+const sn=id=>cam(id).name.replace('DJI ','');
+const cust=n=>D.custs.find(c=>c.name===n);
+const short=n=>{const p=n.split(' ');return p[0]+' '+p[p.length-1][0]+'.'};
+const price=(c,n)=>Math.floor(n/7)*c.week+(n%7)*c.day;
+const ACTIVE=['Pending','Confirmed','Out now','Overdue'];
+const effEnd=r=>r.st==='Overdue'&&r.e<TODAY?TODAY:r.e;
+const onDay=(r,d)=>r.s<=d&&d<=effEnd(r)&&r.st!=='Cancelled'&&r.st!=='Rejected';
+const conflict=(id,s,e,ign)=>D.res.find(r=>r.cam===id&&r.ref!==ign&&ACTIVE.includes(r.st)&&r.s<=e&&effEnd(r)>=s);
+const PC={Pending:'p-a',Confirmed:'p-g','Out now':'p-b',Overdue:'p-r',Returned:'p-n',Cancelled:'p-n',Rejected:'p-n',Verified:'p-g',Suspended:'p-r',Available:'p-g','Rented out':'p-b',Maintenance:'p-a','Awaiting proof':'p-o',Paid:'p-g','Refund due':'p-b',Released:'p-n',Free:'p-g'};
+const pill=s=>`<span class="pill ${PC[s]||'p-n'}">${esc(s)}</span>`;
+/* ui */
+function modal(html,w){let m=$('mdl');if(!m){m=document.createElement('div');m.id='mdl';m.className='mdl';m.innerHTML='<div class="mbox"></div>';document.body.appendChild(m);m.onclick=e=>{if(e.target===m)closeM()}}m.firstChild.style.width=w||'';m.firstChild.innerHTML=html;m.classList.add('on');return m.firstChild}
+const closeM=()=>{const m=$('mdl');if(m)m.classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function readImg(f,cb,max=700){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)}
+function pickImg(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{if(i.files[0])readImg(i.files[0],cb)};i.click()}
+const bgi=u=>u?`style="background-image:url('${u}')"`:'';
+const cu=()=>D.custs.find(c=>c.email===D.session.cust);
+function topnav(act){if(window.siteNav)siteNav()}
+function adminGuard(){if(!D.session.admin)location.replace('admin-sign-in.html');const o=$('logout');if(o)o.onclick=e=>{e.preventDefault();D.session.admin=false;save();location.href='admin-sign-in.html'}}
+
+topnav('Availability');
+
+const P=new URLSearchParams(location.search);
+let cid=null,y=+TODAY.slice(0,4),m=+TODAY.slice(5,7)-1,stage=0,s=null,e=null,ranges=[],ready=false;
+const busy=d=>ranges.some(r=>r.s<=d&&d<=r.e);
+// Booked days for one camera. The database returns ranges like "[2026-11-30,2026-12-01)" (end not included).
+async function loadRanges(){ranges=[];const c=D.cams.find(x=>x.id===cid);if(!c||!c.dbid)return;
+ const{data,error}=await sbCust.rpc('camera_booked_ranges',{p_camera_id:c.dbid});
+ if(error){toast('Could not load availability: '+error.message);return}
+ ranges=(data||[]).map(r=>{const q=String(r.during).match(/(\d{4}-\d{2}-\d{2}),(\d{4}-\d{2}-\d{2})/);return q?{s:q[1],e:addD(q[2],-1)}:null}).filter(Boolean)}
+const yr=d=>d.slice(0,4);
+const lab=(a,b)=>fd(a,b).replace('–',' – ');
+function persist(){D.draft={cam:cid,s,e};save()}
+function draw(){
+ if(!ready){$('cal').innerHTML='<p style="padding:30px;color:var(--mut);grid-column:1/-1">Loading availability…</p>';$('panel').innerHTML='';return}
+ if(!D.cams.length){$('chips').innerHTML='';$('cal').innerHTML='<p style="padding:30px;color:var(--mut);grid-column:1/-1">No cameras are available to book right now.</p>';$('panel').innerHTML='';return}
+ $('chips').innerHTML=D.cams.map(c=>`<button class="chip${c.id===cid?' on':''}" data-c="${c.id}">${esc(c.name.replace('DJI ',''))} · ${peso(c.day)}/day</button>`).join('');
+ $('mt').textContent=MONF[m]+' '+y;
+ const first=new Date(Date.UTC(y,m,1)).getUTCDay(),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ let h=['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>`<div class="h">${d}</div>`).join('');
+ for(let i=0;i<Math.ceil((first+dim)/7)*7;i++){const d=i-first+1;if(d<1||d>dim){h+='<div class="c z"></div>';continue}
+  const x=iso(new Date(Date.UTC(y,m,d))),past=x<TODAY,rs=!past&&busy(x),sl=s&&x>=s&&x<=e;
+  const cl=sl?'s':past?'p':rs?'r':'',t=sl?'Selected':past?'':rs?'Reserved':x===TODAY?'Today':'Available';
+  h+=`<div class="c ${cl}" data-d="${x}"><b>${d}</b><small>${x===TODAY&&!sl&&!rs?'Today':t}</small></div>`}
+ $('cal').innerHTML=h;panel()}
+function panel(){const c=cam(cid),u=cu();let h=`<div class="eyebrow" style="color:var(--mut)">YOUR SELECTION</div><h2 style="font-size:30px;margin:4px 0 16px">${esc(c.name)}</h2>`;
+ if(!s)h+='<p style="color:var(--mut);font-size:13px;margin-bottom:16px">Click a start date, then a later date for the end of your rental. A single click is a 1-day rental.</p>';
+ else{const n=nd(s,e),t=price(c,n),dn=Math.round(t/2);
+  h+=`<div class="rowl" style="border-color:var(--line)"><span style="color:var(--ink)">${lab(s,e)}, ${yr(e)}<div style="font-size:11px;color:#4a6a9a;margin-top:2px">${n===1?'7:00 AM – 11:00 PM, '+fd(s,s):'Starts 7:00 AM '+fd(s,s)+' · ends 11:00 PM '+fd(e,e)}</div></span><span style="text-align:right;color:var(--ink)"><b>${n}</b><br>${n===1?'day':'days'}</span></div>
+  <div class="rowl" style="border:0"><span style="color:var(--ink)">${n<7?peso(c.day)+' × '+n+' day'+(n>1?'s':''):'Weekly rate applied ('+n+' days)'}</span><b>${peso(t)}</b></div><div class="rowl" style="border:0"><span style="color:var(--ink)">50% down payment</span><b>${peso(dn)}</b></div><div class="rowl" style="border:0;margin-bottom:10px"><span style="color:var(--ink)">Security deposit</span><b>${peso(1000)}</b></div>`}
+ h+=`<button class="btn full" id="rs"${s?'':' disabled style="opacity:.55;cursor:not-allowed"'}>${u?'Reserve these dates →':'Sign in or create account to reserve'}</button><p style="font-size:11px;color:var(--mut);margin-top:12px">You can browse and pick dates without an account. You sign in only when you reserve, then verify and pay.</p>`;
+ $('panel').innerHTML=h}
+$('cal').onclick=ev=>{const c=ev.target.closest('.c[data-d]');if(!c)return;const x=c.dataset.d;if(x<TODAY||busy(x)){toast(x<TODAY?'That date has passed':'That day is already reserved');return}
+ if(stage===1&&x>s){let ok=true;for(let d=s;d<=x;d=addD(d,1))if(busy(d)){ok=false;break}if(!ok){toast('That range includes a reserved day');return}e=x;stage=0}else{s=e=x;stage=1}persist();draw()};
+$('chips').onclick=async ev=>{const b=ev.target.closest('[data-c]');if(!b||b.dataset.c===cid)return;cid=b.dataset.c;s=e=null;stage=0;persist();ready=false;draw();await loadRanges();ready=true;draw()};
+$('pv').onclick=()=>{m--;if(m<0){m=11;y--}draw()};$('nx').onclick=()=>{m++;if(m>11){m=0;y++}draw()};
+$('panel').onclick=ev=>{if(ev.target.id==='rs'&&s){if(ranges.length&&(()=>{for(let d=s;d<=e;d=addD(d,1))if(busy(d))return true})())return toast('Those dates were just taken. Please pick again');persist();location.href=cu()?'customer-reservation-form.html':'customer-sign-in-create-account.html#create'}};
+draw();
+(async()=>{
+ D.cams=[]; // only real cameras from Supabase, never the sample list
+ await loadCams();
+ if(await syncCustomer()){location.reload();return}
+ const want=P.get('cam')||(D.draft&&D.draft.cam);
+ cid=D.cams.some(c=>c.id===want)?want:(D.cams[0]&&D.cams[0].id);
+ if(D.draft&&D.draft.cam===cid&&D.draft.s&&D.draft.s>=TODAY){s=D.draft.s;e=D.draft.e}
+ await loadRanges();
+ if(s&&(()=>{for(let d=s;d<=e;d=addD(d,1))if(busy(d))return true})()){s=e=null;toast('Your earlier dates are no longer free. Please pick again')}
+ ready=true;draw();
+})();
+</script></body></html>

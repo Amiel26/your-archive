@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Archive – Archival Vault & Rental Catalog</title>
+<script src="site-nav.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -85,13 +86,10 @@ nav ul a:hover{color:#c0628a}
 nav ul a.cur{color:#8e3a5d;border-bottom-color:currentColor}
 html{scroll-behavior:smooth}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
-<nav>
- <a class="logo" href="landingPage.html">Your Archive</a>
- <ul><li><a href="cameraRent.html" class="cur">Explore Cameras</a></li><li><a href="photoArchive.html">Photography Archive</a></li><li><a href="landingPage.html#how">How It Works</a></li><li><a href="cameraDetails.html#book">Pricing &amp; Accessories</a></li><li><a href="bookAndPayment.html">My Bookings</a></li><li><a href="landingPage.html#admin">Admin Portal</a></li></ul>
- <a class="btn" href="#grid">Book a Camera</a>
-</nav>
+<header id="site-nav"></header>
 
 <div class="wrap">
  <div class="eyebrow">OPTICAL CURATORIAL RESERVE</div>
@@ -121,21 +119,21 @@ html{scroll-behavior:smooth}
  <div><a class="logo" href="landingPage.html">Your Archive</a><p>© 2024 Your Archive. Museum-Grade Optical Equipment &amp; Curatorial Rental Vault. All Rights Reserved.</p></div>
  <div class="fl"><a href="#">Archival Standards</a><a href="#">Insurance &amp; Provenance</a><a href="#">Terms of Dispatch</a><a href="#">Discretion Protocol</a><a href="#">Contact Curators</a><a href="#">Journal</a></div>
 </footer>
-<input type="file" id="pick" accept="image/*" hidden>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON='<svg viewBox="0 0 100 60" fill="currentColor"><rect x="6" y="14" width="88" height="40" rx="5"/><rect x="34" y="6" width="22" height="10" rx="2"/><circle cx="50" cy="34" r="16" fill="#2b2027"/><circle cx="50" cy="34" r="9" fill="#6b5560"/></svg>';
-const C=(id,kind,name,sub,g,day,week,s)=>({status:'Available Now',id,kind,name,sub,g,img:'',day,week,a1:s[0],v1:s[1],a2:s[2],v2:s[3],a3:s[4],v3:s[5]});
-const cams=[
- C("#ARC-R50","Mirrorless","EOS R50 (RF-S18-45mm f/4.5-6.3 IS STM)","Chrome Edition with Optical Viewfinder kit","g1",175,890,["Sensor","50 MP (43.8 × 32.9 mm)","Dynamic Range","14 Stops 16 Bit RAW","Condition Grade","Archive Mint 9.9"]),
- C("#ARC-X-A3","Mirrorless","Fujifilm X-A3","Dedicated BSI B&W Sensor with 256GB Internal","g2",145,720,["Sensor","24.2-megapixel APS-C CMOS sensor","ISO Ceiling","ISO 125 to 200,000","Condition Grade","Archive Mint 10.0"]),
- C("#ARC-Pocket3","Vlogging and action camera","DJI Osmo Pocket 3","A compact, pocket-sized handheld vlogging and action camera equipped with a motorized 3-axis mechanical gimbal stabilizer","g5",165,820,["Sensor","1-inch CMOS sensor with a 20mm f/2.0","Video Capture","4K resolution and 120 fps","Condition Grade","Archive Mint 9.8"]),
- C("#ARC-Action4","Action camera","DJI Osmo Action 4","Rugged, compact action camera","g5",165,820,["Sensor","10-bit and D-Log M color performance","Video Capture","4K/120fps with a 155° ultra-wide field of view","Condition Grade","Archive Mint 9.8"]),
- C("#ARC-FZ55","Point-and-shoot digital camera","Kodak PIXPRO FZ55","Slim, compact point-and-shoot digital camera built for beginners, casual travels, and everyday snapshots","g5",165,820,["Sensor","16.35MP effective (16.76MP total) 1/2.3-inch CMOS sensor","Video Capture","Full HD 1080p video recording at 30 fps","Condition Grade","Archive Mint 9.8"])
-];
-const sel=new Set();let editing=-1;
+const sb=window.supabase.createClient('https://hvuckkuixbpuclgrniot.supabase.co','sb_publishable_N0vMPc14oH2cCaZQAmiAKg_Sk08bOEM');
+const pr=n=>Number(n).toLocaleString('en-US');
+let cams=[];
+async function loadCatalog(){
+ const{data,error}=await sb.from('cameras').select('id,code,name,subtitle,day_rate,week_rate,specs,status,image_path,categories(name)').order('day_rate');
+ if(error){$('grid').innerHTML='<div class="empty">Could not load cameras. Please refresh the page.</div>';return false}
+ cams=data.map(r=>{const x=Array.isArray(r.specs)?r.specs:[],a=n=>x[n]?x[n].label:'',v=n=>x[n]?x[n].value:'';
+  return{dbid:r.id,status:r.status==='available'?'Available Now':'In Service',id:'#'+r.code,kind:r.categories?r.categories.name:'Camera',name:r.name,sub:r.subtitle||'',img:r.image_path?sb.storage.from('camera-images').getPublicUrl(r.image_path).data.publicUrl:'',day:r.day_rate,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
+ return true}
+const sel=new Set();
 function visible(){
  const q=$('q').value.trim().toLowerCase();
  let l=cams.map((c,i)=>({c,i})).filter(({c})=>(!sel.size||sel.has(c.kind))&&(!q||[c.name,c.kind,c.sub,c.id].join(' ').toLowerCase().includes(q)));
@@ -148,13 +146,12 @@ function draw(){
  $('units').textContent=cams.length+' Units Available';
  $('grid').innerHTML=l.length?l.map(({c,i})=>`<article class="card">
   <div class="photo${c.img?' has':''}"><div class="tags"><span>${esc(c.kind)}</span><span>${esc(c.status)}</span></div>
-   <div class="pbtn"><button data-ch="${i}">✎ Change photo</button>${c.img?`<button data-rm="${i}" aria-label="Remove photo">✕</button>`:''}</div>
    ${c.img?`<img src="${c.img}" alt="${esc(c.name)}">`:ICON}</div>
   <div class="body">
-   <div class="top"><span>ID: ${esc(c.id)}</span><b>$${esc(c.day)} <small>/day</small></b></div>
+   <div class="top"><span>ID: ${esc(c.id)}</span><b>₱${pr(c.day)} <small>/day</small></b></div>
    <h4>${esc(c.name)}</h4><p>${esc(c.sub)}</p>
-   <div class="spec">${[1,2,3].map(n=>`<div><small>${esc(c['a'+n])}</small>${esc(c['v'+n])}</div>`).join('')}</div>
-   <div class="foot"><span>$${esc(c.week)} / 7+ Days</span><a class="btn" href="cameraDetails.html">View Details &amp; Reserve</a></div>
+   <div class="spec">${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div><small>${esc(c['a'+n])}</small>${esc(c['v'+n])}</div>`).join('')}</div>
+   <div class="foot"><span>₱${pr(c.week)} / 7 Days</span><a class="btn" href="cameraDetails.html?id=${c.dbid}">View Details &amp; Reserve</a></div>
   </div></article>`).join(''):'<div class="empty">No cameras match your filters.</div>';
 }
 function drawCats(){
@@ -162,16 +159,10 @@ function drawCats(){
  $('cats').innerHTML=k.map(x=>`<label class="opt"><input type="checkbox" value="${esc(x)}"${sel.has(x)?' checked':''}>${esc(x)} <span>(${cams.filter(c=>c.kind===x).length})</span></label>`).join('');
  $('cats').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?sel.add(i.value):sel.delete(i.value);draw()});
 }
-function readImg(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(f)}
-$('grid').onclick=e=>{
- const ch=e.target.closest('[data-ch]'),rm=e.target.closest('[data-rm]');
- if(ch){editing=+ch.dataset.ch;$('pick').value='';$('pick').click()}
- if(rm){cams[+rm.dataset.rm].img='';draw()}
-};
-$('pick').onchange=()=>{const f=$('pick').files[0];if(f&&editing>=0)readImg(f,d=>{cams[editing].img=d;draw()})};
 $('q').oninput=draw;$('sort').onchange=draw;
 $('reset').onclick=()=>{sel.clear();$('q').value='';$('sort').value='0';drawCats();draw()};
-drawCats();draw();
+$('grid').innerHTML='<div class="empty">Loading cameras…</div>';
+loadCatalog().then(ok=>{if(ok){drawCats();draw()}});
 </script>
 </body>
 </html>

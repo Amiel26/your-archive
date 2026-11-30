@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Reservations — Your Archive</title>
+<script src="site-nav.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fcf1f3;--side:#f9e7eb;--card:#f8e6ea;--line:#efcdd6;--ink:#2a1c22;--mut:#85707a;--mar:#8a3452;--mar2:#6f2842;--wh:#fffafb;--serif:"Playfair Display",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 var(--sans);background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none;cursor:pointer}button{font:inherit;cursor:pointer}
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mar)}
+h1,h2,h3{font-family:var(--serif);font-weight:400}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15}
+.btn{display:inline-block;background:var(--mar);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:500 13px var(--sans);transition:background .2s;text-align:center}.btn:hover{background:var(--mar2)}
+.btn.o{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.o:hover{border-color:var(--mar)}
+.btn.sm{padding:6px 12px;font-size:12px}.btn.full{width:100%;padding:12px}
+.pill{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.p-g{background:#d9f2e0;color:#1e6b3a}.p-a{background:#fdebc8;color:#8a5a10}.p-b{background:#dbe8fb;color:#1f4f99}.p-r{background:#fbd9dc;color:#a3262f}.p-n{background:#e6e3e6;color:#555}.p-o{background:#f8e0cc;color:#8a4a10}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}.stat small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mar);display:block}.stat b{font:400 28px var(--serif)}
+.tblw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--wh)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-align:left;padding:14px;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+.tbl td{padding:14px;border-bottom:1px solid #f4dde3;font-size:13px;vertical-align:middle}
+.tbl tr:last-child td{border:0}.tbl tbody tr:hover{background:#fdf3f5}.tbl tr.sel{background:#fbe9ee}
+.lnk{font-size:12px;color:var(--ink)}.lnk:hover{color:var(--mar);text-decoration:underline}.lnk.b{font-weight:600}.dot{color:var(--mut);margin:0 6px}
+input,select,textarea{font:13px var(--sans);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;width:100%}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--mar)}
+input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:var(--mar)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.f2{grid-column:1/-1}
+@media(max-width:620px){.g2{grid-template-columns:1fr}}
+.note{border:1px dashed #d9d38a;background:#fffde8;color:#55503a;border-radius:6px;padding:12px 16px;font-size:12px;margin-top:18px}
+.mdl{position:fixed;inset:0;background:rgba(42,28,34,.45);display:none;align-items:center;justify-content:center;z-index:90;padding:20px;overflow:auto}.mdl.on{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:22px;width:min(480px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.mbox h3{font-size:22px;margin-bottom:12px}.mact{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.rowl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f4dde3;font-size:13px}.rowl span:first-child{color:var(--mut)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:all .35s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
+.thumb{width:50px;height:40px;border:1px dashed #cfa6b3;border-radius:6px;background:#efdde2 center/cover;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut)}
+.phbox{border:1px dashed #cfa6b3;background:#f4e4e8 center/cover;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin:22px 0}.tabs a{padding:8px 0;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs a.on{color:var(--mar);border-color:var(--mar)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.chip{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-size:12px;color:var(--ink);transition:all .2s}.chip:hover{border-color:var(--mar)}.chip.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+:focus-visible{outline:2px solid var(--mar);outline-offset:2px}
+/* admin shell */
+.adm{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:30px 26px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .logo{font:italic 400 28px var(--serif)}.side small{display:block;margin:14px 0 30px;font-size:10px;letter-spacing:.2em;color:var(--mar)}
+.side a{padding:9px 0;font-size:14px;color:#4a3640}.side a.on{color:var(--mar);border-bottom:2px solid var(--mar);font-weight:500}.side a:hover{color:var(--mar)}
+.side .out{margin-top:auto}
+.adm main{padding:36px 4vw 60px;min-width:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+@media(max-width:860px){.adm{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:6px 18px;padding:14px 5vw}.side small{display:none}.side .out{margin:0}}
+/* customer shell */
+#top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 5vw;border-bottom:1px solid var(--line);background:rgba(252,241,243,.95);position:sticky;top:0;z-index:30;backdrop-filter:blur(6px);flex-wrap:wrap}
+.clogo{font:italic 400 22px/1.05 var(--serif)}
+#top nav{display:flex;gap:26px;flex-wrap:wrap}#top nav a{font-size:13px;color:#4a3640;padding:4px 0;border-bottom:1.5px solid transparent}#top nav a.on{color:var(--mar);border-color:var(--mar)}#top nav a:hover{color:var(--mar)}
+#top .acts{display:flex;gap:10px;align-items:center;font-size:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 5vw 70px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line)}
+.cal .h{font-size:10px;letter-spacing:.1em;color:var(--mut);padding:10px;border:1px solid #f4dde3;background:#fdf6f7}
+.cal .c{min-height:76px;padding:8px;border:1px solid #f4dde3;background:#fffafb;cursor:pointer;font-size:13px;transition:background .15s}
+.cal .c:hover{background:#fdeef2}.cal .c small{display:block;font-size:11px;color:var(--mut)}.cal .c b{font-weight:600}
+.cal .c.p{background:#f6e9ec;color:#b9a4ac;cursor:not-allowed}.cal .c.r{background:#f6cfdb;cursor:not-allowed}
+.cal .c.s{background:var(--mar);color:#fff}.cal .c.s small{color:#f3d3de}.cal .c.z{background:transparent;cursor:default;border-color:#f7e6ea}
+.lg{display:flex;gap:18px;font-size:12px;margin-top:20px;flex-wrap:wrap}.lg i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px;background:#fffafb}
+@media(max-width:700px){.cal .c{min-height:56px;padding:4px}.cal .c small{font-size:9px}}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="customer-auth.js"></script>
+</head><body>
+<header id="site-nav"></header>
+<div class="wrap" style="max-width:1080px">
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px">
+  <div><div class="eyebrow" style="color:var(--mut)">YOUR BOOKINGS</div><h1 style="margin:4px 0 0">My reservations</h1></div>
+  <a class="btn" href="customer-availability.html">Book another camera</a>
+ </div>
+ <div id="list"><p style="color:var(--mut)">Loading your reservations…</p></div>
+ <div class="note" style="margin-top:28px"><b>Reminders.</b> Upload your down payment and deposit receipts within 24 hours, or the booking is released. The balance is due no later than 1 day before pick-up. The 50% down payment is non-refundable, and cancellations are allowed only for verified emergencies or natural disasters. See the <a href="customer-terms.html" style="text-decoration:underline">terms</a>.</div>
+</div>
+<style>
+.rv{margin-bottom:18px}.rv-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rv-h h3{font-size:22px;margin:2px 0 0}.rv-ref{font-size:11px;letter-spacing:.12em;color:var(--mut)}
+.rv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin-bottom:16px}
+.rv-g small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.rv-g b{font-weight:500;font-size:14px}
+.rv-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.rv-msg{font-size:12px;padding:10px 12px;border-radius:6px;background:#fff;border:1px solid var(--line);margin-top:12px}
+.rv-msg.warn{background:#fff6e5;border-color:#f3d79a;color:#7a5410}
+.sec-t{font:400 15px var(--serif);color:var(--mut);margin:30px 0 12px}
+.empty{text-align:center;padding:50px 20px}
+.mbox .chips{margin:6px 0 14px}
+</style>
+<script>
+const TODAY=new Date(Date.now()+8*36e5).toISOString().slice(0,10),KEY='yourArchive.rental.v1';
+const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso=n=>'₱'+Math.round(Number(n)).toLocaleString('en-US');
+const SEED=()=>({
+ cams:[
+ {id:'#ARC-R50',name:'EOS R50',abbr:'R50',lens:'RF-S18-45mm',cat:'Mirrorless',day:1800,week:9500,status:'Available',img:''},
+ {id:'#ARC-X-A3',name:'Fujifilm X-A3',abbr:'X-A3',lens:'',cat:'Mirrorless',day:1500,week:8000,status:'Rented out',img:''},
+ {id:'#ARC-Pocket3',name:'DJI Osmo Pocket 3',abbr:'Pocket 3',lens:'',cat:'Vlogging',day:1200,week:6500,status:'Rented out',img:''},
+ {id:'#ARC-Action4',name:'DJI Osmo Action 4',abbr:'Action 4',lens:'',cat:'Action',day:900,week:4800,status:'Available',img:''},
+ {id:'#ARC-FZ55',name:'Kodak PIXPRO FZ55',abbr:'FZ55',lens:'',cat:'Point-and-shoot',day:500,week:2600,status:'Available',img:''}],
+ custs:[
+ {name:'Maria Santos',mobile:'0917 000 0001',email:'maria@email.com',pw:'password',joined:'Aug 2026',id:'Verified',bookings:7,spent:21400,checks:[1,1,1,1,1],prior:5,address:'Baliuag, Bulacan'},
+ {name:'Jon Dela Cruz',mobile:'0917 000 0002',email:'jon@email.com',pw:'password',joined:'Oct 2026',id:'Pending',bookings:1,spent:0,checks:[1,1,0,0,1],prior:0,address:'San Ildefonso, Bulacan'},
+ {name:'Carla Reyes',mobile:'0917 000 0003',email:'carla@email.com',pw:'password',joined:'Sep 2026',id:'Verified',bookings:3,spent:11200,checks:[1,1,1,1,1],prior:2,address:'Candaba, Pampanga'},
+ {name:'Paolo Lim',mobile:'0917 000 0004',email:'paolo@email.com',pw:'password',joined:'Nov 2026',id:'Pending',bookings:1,spent:0,checks:[1,0,0,1,0],prior:0,address:'Welcome Rotonda, QC'},
+ {name:'Ana Villanueva',mobile:'0917 000 0005',email:'ana@email.com',pw:'password',joined:'Jul 2026',id:'Verified',bookings:5,spent:18900,checks:[1,1,1,1,1],prior:4,address:'Baliuag, Bulacan'}],
+ res:[
+ {ref:'#0415',cust:'Jon Dela Cruz',cam:'#ARC-Action4',s:'2026-11-22',e:'2026-11-24',total:2700,pay:'Unpaid',st:'Pending'},
+ {ref:'#0412',cust:'Maria Santos',cam:'#ARC-R50',s:'2026-11-28',e:'2026-11-30',total:5400,pay:'Deposit paid',st:'Confirmed'},
+ {ref:'#0402',cust:'Paolo Lim',cam:'#ARC-FZ55',s:'2026-12-06',e:'2026-12-08',total:1500,pay:'Unpaid',st:'Pending'},
+ {ref:'#0398',cust:'Maria Santos',cam:'#ARC-Pocket3',s:'2026-11-18',e:'2026-11-22',total:6000,pay:'Paid',st:'Out now'},
+ {ref:'#0390',cust:'Carla Reyes',cam:'#ARC-X-A3',s:'2026-11-15',e:'2026-11-19',total:4500,pay:'Paid',st:'Overdue'},
+ {ref:'#0388',cust:'Ana Villanueva',cam:'#ARC-R50',s:'2026-11-10',e:'2026-11-12',total:5400,pay:'Paid',st:'Returned'},
+ {ref:'#0420',cust:'Ana Villanueva',cam:'#ARC-R50',s:'2026-11-24',e:'2026-11-26',total:5400,pay:'Paid',st:'Confirmed'},
+ {ref:'#0351',cust:'Maria Santos',cam:'#ARC-X-A3',s:'2026-10-04',e:'2026-10-06',total:4500,pay:'Paid',st:'Returned'}],
+ pays:[
+ {ref:'#0415',cust:'Jon Dela Cruz',type:'50% down payment',method:'GCash',amt:1350,st:'Awaiting proof'},
+ {ref:'#0412',cust:'Maria Santos',type:'Security deposit',method:'Cash',amt:1000,st:'Paid'},
+ {ref:'#0402',cust:'Paolo Lim',type:'50% down payment',method:'Bank transfer',amt:750,st:'Awaiting proof'},
+ {ref:'#0398',cust:'Maria Santos',type:'Rental',method:'GCash',amt:6000,st:'Paid'},
+ {ref:'#0388',cust:'Ana Villanueva',type:'Deposit refund',method:'GCash',amt:1000,st:'Refund due'}],
+ photos:{
+  pub:[{id:1,title:'Archival Portrait No. 04',cam:'EOS R50',type:'Stills',img:''},{id:2,title:'Brutalist Pavilion Study',cam:'Fujifilm X-A3',type:'Stills',img:''},{id:3,title:'Pocket 3 Field Test',cam:'DJI Osmo Pocket 3',type:'Motion',img:''}],
+  sub:[{id:4,title:'Dune Light',by:'Carla Reyes',cam:'Kodak PIXPRO FZ55'},{id:5,title:'Harbor at Dawn',by:'Ana Villanueva',cam:'EOS R50'}],
+  slides:[{tag:'FASHION PHOTOGRAPHY',title:'Vogue Italia: Terra Nova',img:''},{tag:'ARCHITECTURE PHOTOGRAPHY',title:'Monolithic Echoes',img:''},{tag:'STREET PHOTOGRAPHY',title:'Rain in the Marais',img:''}]},
+ session:{admin:false,cust:null},draft:null,seq:420,flash:''});
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.cams)D=SEED();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Storage full — try a smaller image')}};
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2600)}
+if(D.flash){const f=D.flash;D.flash='';save();setTimeout(()=>toast(f),300)}
+/* dates */
+const D0=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),addD=(s,n)=>iso(new Date(D0(s).getTime()+n*864e5));
+const nd=(s,e)=>Math.round((D0(e)-D0(s))/864e5)+1;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONF=['January','February','March','April','May','June','July','August','September','October','November','December'],DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fd=(s,e)=>{const a=D0(s),b=D0(e),m1=MON[a.getUTCMonth()],m2=MON[b.getUTCMonth()];return s===e?`${m1} ${a.getUTCDate()}`:m1===m2?`${m1} ${a.getUTCDate()}–${b.getUTCDate()}`:`${m1} ${a.getUTCDate()}–${m2} ${b.getUTCDate()}`};
+/* lookups */
+const cam=id=>D.cams.find(c=>c.id===id)||{name:'?',abbr:'?',day:0,week:0};
+const sn=id=>cam(id).name.replace('DJI ','');
+const cust=n=>D.custs.find(c=>c.name===n);
+const short=n=>{const p=n.split(' ');return p[0]+' '+p[p.length-1][0]+'.'};
+const price=(c,n)=>Math.floor(n/7)*c.week+(n%7)*c.day;
+const ACTIVE=['Pending','Confirmed','Out now','Overdue'];
+const effEnd=r=>r.st==='Overdue'&&r.e<TODAY?TODAY:r.e;
+const onDay=(r,d)=>r.s<=d&&d<=effEnd(r)&&r.st!=='Cancelled'&&r.st!=='Rejected';
+const conflict=(id,s,e,ign)=>D.res.find(r=>r.cam===id&&r.ref!==ign&&ACTIVE.includes(r.st)&&r.s<=e&&effEnd(r)>=s);
+const PC={Pending:'p-a',Confirmed:'p-g','Out now':'p-b',Overdue:'p-r',Returned:'p-n',Cancelled:'p-n',Rejected:'p-n',Verified:'p-g',Suspended:'p-r',Available:'p-g','Rented out':'p-b',Maintenance:'p-a','Awaiting proof':'p-o',Paid:'p-g','Refund due':'p-b',Released:'p-n',Free:'p-g'};
+const pill=s=>`<span class="pill ${PC[s]||'p-n'}">${esc(s)}</span>`;
+/* ui */
+function modal(html,w){let m=$('mdl');if(!m){m=document.createElement('div');m.id='mdl';m.className='mdl';m.innerHTML='<div class="mbox"></div>';document.body.appendChild(m);m.onclick=e=>{if(e.target===m)closeM()}}m.firstChild.style.width=w||'';m.firstChild.innerHTML=html;m.classList.add('on');return m.firstChild}
+const closeM=()=>{const m=$('mdl');if(m)m.classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function readImg(f,cb,max=700){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)}
+function pickImg(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{if(i.files[0])readImg(i.files[0],cb)};i.click()}
+const bgi=u=>u?`style="background-image:url('${u}')"`:'';
+const cu=()=>D.custs.find(c=>c.email===D.session.cust);
+function topnav(act){if(window.siteNav)siteNav()}
+function adminGuard(){if(!D.session.admin)location.replace('admin-sign-in.html');const o=$('logout');if(o)o.onclick=e=>{e.preventDefault();D.session.admin=false;save();location.href='admin-sign-in.html'}}
+</script>
+<script>
+/* ---------- My Reservations (Supabase) ---------- */
+const KIND={down_payment:'50% down payment',downpayment:'50% down payment',deposit:'Security deposit',security_deposit:'Security deposit',balance:'Balance',rental:'Rental',refund:'Deposit refund',deposit_refund:'Deposit refund',extension:'Extension'};
+const kindLabel=k=>KIND[String(k||'').toLowerCase()]||String(k||'Payment').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+const isDeposit=p=>/deposit/i.test(p.kind||'')&&!/refund/i.test(p.kind||'');
+// Payment state as the customer should see it
+function payState(p){const s=String(p.status||'').toLowerCase();
+ if(['paid','succeeded','success','verified','approved','completed'].includes(s))return'Paid';
+ if(['refunded','released'].includes(s))return'Refunded';
+ if(['refund_due','refund_pending'].includes(s))return'Refund due';
+ if(['failed','rejected','declined','cancelled','canceled'].includes(s))return'Receipt rejected';
+ return p.proof_path?'Receipt sent':'Upload receipt'}
+const PSC={'Paid':'p-g','Refunded':'p-n','Refund due':'p-b','Receipt rejected':'p-r','Receipt sent':'p-b','Upload receipt':'p-o'};
+const CURRENT=['pending','confirmed','active','overdue'];
+const yr=d=>String(d).slice(0,4);
+const when=r=>fd(r.start_date,r.end_date)+', '+yr(r.end_date);
+const longDate=d=>{const x=D0(d);return DOW[x.getUTCDay()].slice(0,3)+', '+MON[x.getUTCMonth()]+' '+x.getUTCDate()};
+const fmtTime=t=>new Date(t).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let uid=null,RES=[],PAYS=[],EXP={};
+
+async function load(){
+ const r=await sbCust.from('my_reservations').select('*').order('start_date',{ascending:false});
+ if(r.error){$('list').innerHTML=`<div class="cc"><b>Could not load your reservations.</b><p style="color:var(--mut);margin-top:6px">${esc(r.error.message)}</p></div>`;return false}
+ RES=r.data||[];PAYS=[];EXP={};
+ const ids=RES.map(x=>x.id);
+ if(ids.length){
+  const p=await sbCust.from('payments').select('id,booking_id,kind,method,amount,status,proof_path,created_at').in('booking_id',ids).order('created_at');
+  if(p.error)toast('Could not load payments: '+p.error.message);else PAYS=p.data||[];
+  const b=await sbCust.from('bookings').select('id,expires_at').in('id',ids); // receipt deadline, if visible
+  if(!b.error)(b.data||[]).forEach(x=>EXP[x.id]=x.expires_at);
+ }
+ return true}
+
+function card(r){
+ const st=String(r.raw_status||'').toLowerCase(),pays=PAYS.filter(p=>p.booking_id===r.id),n=nd(r.start_date,r.end_date);
+ const live=!['cancelled','rejected','returned','expired'].includes(st);
+ const rent=pays.filter(p=>!isDeposit(p)&&!/refund/i.test(p.kind||'')&&payState(p)!=='Receipt rejected').reduce((a,p)=>a+Number(p.amount||0),0);
+ const balance=Math.max(0,Math.round(Number(r.total||0)-rent)),hasBal=pays.some(p=>/balance/i.test(p.kind||''));
+ const due=addD(r.start_date,-1);
+ let h=`<div class="cc rv"><div class="rv-h"><div><div class="rv-ref">${esc(r.ref||'')}</div><h3>${esc(r.camera_name||r.camera_code||'Camera')}</h3></div><div>${pill(r.status_label||r.raw_status||'')}</div></div>
+ <div class="rv-g"><div><small>Dates</small><b>${esc(when(r))}</b><div style="font-size:12px;color:var(--mut)">${n} day${n>1?'s':''} · return by 11:00 PM ${esc(longDate(r.end_date))}</div></div>
+ <div><small>Receiving</small><b>${esc(r.fulfillment_mode==='Delivery'?'Lalamove delivery':(r.fulfillment_mode||'Pick-up'))}</b></div>
+ <div><small>Rental total</small><b>${peso(r.total||0)}</b></div>
+ <div><small>Payment</small><b>${esc(r.payment_label||'—')}</b></div></div>`;
+ if(pays.length){
+  h+=`<div class="tblw"><table class="tbl"><thead><tr><th>Payment</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${pays.map(p=>{const s=payState(p),up=live&&(s==='Upload receipt'||s==='Receipt rejected'||s==='Receipt sent');
+   return `<tr><td>${esc(kindLabel(p.kind))}</td><td>${esc(p.method||'—')}</td><td>${peso(p.amount||0)}</td><td><span class="pill ${PSC[s]}">${esc(s)}</span></td><td style="text-align:right">${up?`<button class="btn ${s==='Receipt sent'?'o ':''}sm" data-a="up" data-p="${p.id}" data-b="${r.id}">${s==='Receipt sent'?'Replace receipt':s==='Receipt rejected'?'Upload again':'Upload receipt'}</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+ }
+ if(st==='pending'&&pays.some(p=>payState(p)==='Upload receipt'))h+=`<div class="rv-msg warn">Upload your receipts${EXP[r.id]?' by <b>'+esc(fmtTime(EXP[r.id]))+'</b>':' within 24 hours of booking'}, or this booking is released.</div>`;
+ if(st==='pending'&&pays.length&&pays.every(p=>payState(p)!=='Upload receipt'))h+=`<div class="rv-msg">Receipts sent. The owner will check them and your IDs, then confirm the booking.</div>`;
+ if(['pending','confirmed'].includes(st)&&balance>0&&!hasBal)h+=`<div class="rv-msg">Balance of <b>${peso(balance)}</b> due by <b>${esc(longDate(due))}</b> (1 day before pick-up). <button class="btn sm" style="margin-left:8px" data-a="bal" data-b="${r.id}" data-amt="${balance}">Upload balance receipt</button></div>`;
+ if(Number(r.extension_days)>0)h+=`<div class="rv-msg">Extension of <b>${r.extension_days} day${r.extension_days>1?'s':''}</b> requested. The owner will approve or decline it.</div>`;
+ const acts=[];
+ if(st==='active'&&!(Number(r.extension_days)>0))acts.push(`<button class="btn o sm" data-a="ext" data-b="${r.id}">Request extension</button>`);
+ if(st==='pending')acts.push(`<button class="btn o sm" data-a="cancel" data-b="${r.id}" style="color:#a3262f">Cancel booking</button>`);
+ if(acts.length)h+=`<div class="rv-acts">${acts.join('')}</div>`;
+ return h+'</div>'}
+
+function draw(){
+ if(!RES.length){$('list').innerHTML=`<div class="cc empty"><h3 style="font-size:24px;margin-bottom:8px">No reservations yet</h3><p style="color:var(--mut);margin-bottom:18px">Pick a camera and dates to make your first booking.</p><a class="btn" href="customer-availability.html">Check availability</a></div>`;return}
+ const cur=RES.filter(r=>CURRENT.includes(String(r.raw_status).toLowerCase())),past=RES.filter(r=>!cur.includes(r));
+ $('list').innerHTML=(cur.length?cur.map(card).join(''):'<p style="color:var(--mut)">No current bookings.</p>')+(past.length?`<div class="sec-t">Past and cancelled</div>${past.map(card).join('')}`:'')}
+
+async function refresh(msg){await load();draw();if(msg)toast(msg)}
+const findR=id=>RES.find(r=>r.id===id);
+const busyBtn=(b,t)=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent=t};
+const freeBtn=b=>{b.disabled=false;b.textContent=b.dataset.t||b.textContent};
+
+async function uploadReceipt(file,key){
+ if(file.size>10*1024*1024)throw new Error('That file is over 10 MB. Please upload a smaller photo or PDF.');
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg';
+ const path=uid+'/'+key+'-'+crypto.randomUUID()+'.'+ext;
+ const{error}=await sbCust.storage.from('payment-proofs').upload(path,file,{contentType:file.type||undefined});
+ if(error)throw error;return path}
+
+// Receipt for an existing payment
+function openUpload(payId,bid){const p=PAYS.find(x=>x.id===payId),r=findR(bid);if(!p||!r)return;
+ const box=modal(`<h3>Upload receipt</h3><p style="font-size:13px;color:var(--mut);margin-bottom:12px">${esc(kindLabel(p.kind))} for ${esc(r.ref||'')} · <b style="color:var(--ink)">${peso(p.amount||0)}</b>${p.method?' via '+esc(p.method):''}</p><label class="fld">Screenshot or photo of your receipt (image or PDF)<input type="file" id="rf" accept="image/*,.pdf"></label><div class="mact"><button class="btn" id="rgo">Send receipt</button><button class="btn o" id="rno">Close</button></div>`);
+ box.querySelector('#rno').onclick=closeM;
+ box.querySelector('#rgo').onclick=async ev=>{const f=box.querySelector('#rf').files[0];if(!f)return toast('Choose your receipt file first');const b=ev.target;busyBtn(b,'Uploading…');
+  try{const path=await uploadReceipt(f,'receipt-'+payId);const{error}=await sbCust.rpc('attach_payment_proof',{p_payment:payId,p_path:path});if(error)throw error;closeM();refresh('Receipt sent. The owner will verify it.')}
+  catch(e){toast(e.message||String(e));freeBtn(b)}}}
+
+// Balance payment (creates a new payment with its receipt)
+function openBalance(bid,amt){const r=findR(bid);if(!r)return;let method='GCash';
+ const box=modal(`<h3>Pay the balance</h3><p style="font-size:13px;color:var(--mut);margin-bottom:6px">${esc(r.ref||'')} · balance <b style="color:var(--ink)">${peso(amt)}</b>, due by ${esc(longDate(addD(r.start_date,-1)))}</p><div class="chips" id="bm">${['GCash','Bank transfer','Cash'].map(m=>`<button class="chip${m===method?' on':''}" data-m="${m}">${m}</button>`).join('')}</div><label class="fld" id="bfw">Receipt (image or PDF)<input type="file" id="bf" accept="image/*,.pdf"></label><p style="font-size:12px;color:var(--mut);margin-top:8px" id="bcash" hidden>Paying cash at pick-up? Choose Cash and send without a receipt. The owner will mark it paid.</p><div class="mact"><button class="btn" id="bgo">Submit</button><button class="btn o" id="bno">Close</button></div>`);
+ const sync=()=>{box.querySelectorAll('#bm .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===method));box.querySelector('#bcash').hidden=method!=='Cash'};
+ box.querySelector('#bm').onclick=ev=>{const c=ev.target.closest('[data-m]');if(c){method=c.dataset.m;sync()}};
+ box.querySelector('#bno').onclick=closeM;
+ box.querySelector('#bgo').onclick=async ev=>{const f=box.querySelector('#bf').files[0];if(!f&&method!=='Cash')return toast('Choose your receipt file first');const b=ev.target;busyBtn(b,'Sending…');
+  try{const path=f?await uploadReceipt(f,'balance-'+bid):null;const{error}=await sbCust.rpc('submit_payment',{p_booking:bid,p_kind:'balance',p_method:method,p_amount:amt,p_proof_path:path});if(error)throw error;closeM();refresh('Balance payment sent. The owner will verify it.')}
+  catch(e){toast(e.message||String(e));freeBtn(b)}}}
+
+function openExtension(bid){const r=findR(bid);if(!r)return;const rate=Number(r.camera_day_rate||0);
+ const box=modal(`<h3>Request an extension</h3><p style="font-size:13px;color:var(--mut);margin-bottom:12px">${esc(r.camera_name||'')} · currently due back 11:00 PM ${esc(longDate(r.end_date))}</p><label class="fld">Extra days<select id="xd">${[1,2,3,4,5,6,7].map(d=>`<option value="${d}">${d} day${d>1?'s':''}</option>`).join('')}</select></label><p style="font-size:12px;color:var(--mut);margin-top:10px" id="xe"></p><div class="mact"><button class="btn" id="xgo">Send request</button><button class="btn o" id="xno">Close</button></div>`);
+ const est=()=>{const d=+box.querySelector('#xd').value;box.querySelector('#xe').innerHTML=`New return date: <b style="color:var(--ink)">${esc(longDate(addD(r.end_date,d)))}</b>${rate?` · about <b style="color:var(--ink)">${peso(rate*d)}</b> extra at the daily rate`:''}. The owner confirms availability and the final amount.`};
+ box.querySelector('#xd').onchange=est;est();box.querySelector('#xno').onclick=closeM;
+ box.querySelector('#xgo').onclick=async ev=>{const b=ev.target;busyBtn(b,'Sending…');
+  const{error}=await sbCust.rpc('request_extension',{p_booking:bid,p_days:+box.querySelector('#xd').value});
+  if(error){toast(error.message);freeBtn(b);return}closeM();refresh('Extension requested. The owner will get back to you.')}}
+
+function openCancel(bid){const r=findR(bid);if(!r)return;
+ const box=modal(`<h3>Cancel this booking?</h3><p style="font-size:13px;color:#5d4a54;margin-bottom:8px">${esc(r.ref||'')} · ${esc(r.camera_name||'')} · ${esc(when(r))}</p><p style="font-size:13px;color:#5d4a54">Cancellations are allowed only for verified emergencies or natural disasters, and the <b>50% down payment is non-refundable</b>.</p><div class="mact"><button class="btn" id="cgo" style="background:#a3262f">Cancel booking</button><button class="btn o" id="cno">Keep booking</button></div>`);
+ box.querySelector('#cno').onclick=closeM;
+ box.querySelector('#cgo').onclick=async ev=>{const b=ev.target;busyBtn(b,'Cancelling…');
+  const{error}=await sbCust.rpc('cancel_booking',{p_booking_id:bid});
+  if(error){toast(error.message);freeBtn(b);return}closeM();refresh('Booking '+(r.ref||'')+' cancelled')}}
+
+$('list').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='up')openUpload(b.dataset.p,b.dataset.b);else if(a==='bal')openBalance(b.dataset.b,+b.dataset.amt);else if(a==='ext')openExtension(b.dataset.b);else if(a==='cancel')openCancel(b.dataset.b)};
+
+(async()=>{
+ if(await syncCustomer()){location.reload();return}
+ const{data:{session}}=await sbCust.auth.getSession();
+ if(!session){location.replace('customer-sign-in-create-account.html#login');return}
+ uid=session.user.id;
+ if(await load())draw();
+})();
+</script></body></html>

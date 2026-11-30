@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // The site's home page is the static landing page in /public
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", destination: "/landingPage.html" }],
+    };
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,0 +1,76 @@
+/* Your Archive: admin theme. Loaded automatically by admin-auth.js, after each page's own styles.
+   Edit the colors below to restyle every admin page at once. */
+:root{--ok:#1e8a4c;--warn:#d98a12;--info:#2563c9;--bad:#c0392b;--rose:#c2557a}
+
+/* ---------- Sidebar ---------- */
+.side{background:linear-gradient(180deg,#8a3452 0%,#6f2842 55%,#4f1c2f 100%);border-right:0;box-shadow:4px 0 26px rgba(79,28,47,.22);padding:26px 16px}
+.side .logo{color:#fff;padding:0 10px}
+.side small{color:#f3c6d6;margin:10px 10px 20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.2)}
+.side a{display:flex;align-items:center;padding:11px 14px;margin:3px 0;border-radius:10px;border-bottom:0;color:#f8dfe8;font-weight:400;box-shadow:0 1px 0 rgba(255,255,255,.07);transition:background .2s,color .2s,transform .2s}
+.side a:hover{background:rgba(255,255,255,.14);color:#fff;transform:translateX(2px)}
+.side a.on{background:#fff;color:#8a3452;font-weight:600;border-bottom:0;box-shadow:0 8px 18px rgba(0,0,0,.22)}
+.side a.out{margin-top:auto;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;box-shadow:none}
+.side a.out:hover{background:rgba(255,255,255,.2);transform:none}
+
+/* ---------- Page header ---------- */
+.adm main{background:radial-gradient(1100px 280px at 0 0,#fbe0e8 0,transparent 70%)}
+.hd{position:relative;padding-bottom:20px;margin-bottom:8px;border-bottom:2px solid var(--line)}
+.hd::after{content:"";position:absolute;left:0;bottom:-2px;width:96px;height:2px;background:var(--mar)}
+.hd h1{color:#6f2842}
+
+/* ---------- Buttons ---------- */
+.btn{background:linear-gradient(135deg,#a8416a,#7b2a47);border-radius:8px;font-weight:600;box-shadow:0 4px 12px rgba(138,52,82,.3);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{background:linear-gradient(135deg,#bb4f78,#8a3452);transform:translateY(-1px);box-shadow:0 9px 20px rgba(138,52,82,.38)}
+.btn:active{transform:none;box-shadow:0 3px 8px rgba(138,52,82,.3)}
+.btn.o{background:#fff;color:#8a3452;border:1.5px solid #e2aebf;box-shadow:none}
+.btn.o:hover{background:#fdecf1;border-color:#8a3452;box-shadow:0 4px 12px rgba(138,52,82,.15)}
+.btn:disabled{opacity:.5;transform:none;box-shadow:none;cursor:not-allowed}
+.lnk{color:#8a3452;font-weight:600}
+.lnk:hover{color:#6f2842}
+
+/* ---------- Stat cards (colored by meaning) ---------- */
+.stat{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c,#c2557a);border-radius:12px;box-shadow:0 8px 20px rgba(138,52,82,.09)}
+.stat small{color:var(--c,#8a3452);font-weight:600}
+.stat b{color:var(--c,#2a1c22)}
+.stats .stat:nth-child(1){--c:#d98a12}
+.stats .stat:nth-child(2){--c:#1e8a4c}
+.stats .stat:nth-child(3){--c:#2563c9}
+.stats .stat:nth-child(4){--c:#c0392b}
+.adm:has(a.on[href*="payments"]) .stats .stat:nth-child(1){--c:#1e8a4c}
+.adm:has(a.on[href*="payments"]) .stats .stat:nth-child(2){--c:#d98a12}
+.adm:has(a.on[href*="payments"]) .stats .stat:nth-child(3){--c:#2563c9}
+.adm:has(a.on[href*="payments"]) .stats .stat:nth-child(4){--c:#c2557a}
+.adm:has(a.on[href*="inventory"]) .stats .stat:nth-child(1){--c:#8a3452}
+.adm:has(a.on[href*="inventory"]) .stats .stat:nth-child(2){--c:#1e8a4c}
+.adm:has(a.on[href*="inventory"]) .stats .stat:nth-child(3){--c:#2563c9}
+.adm:has(a.on[href*="inventory"]) .stats .stat:nth-child(4){--c:#d98a12}
+
+/* ---------- Tables, cards, inputs ---------- */
+.tblw{background:#fff;border:1px solid #ecc9d6;border-radius:14px;box-shadow:0 10px 26px rgba(138,52,82,.1);overflow:hidden}
+.tbl thead th{background:linear-gradient(180deg,#fbe9ef,#f5dae4);color:#6f2842;border-bottom:2px solid #e8c1cf}
+.tbl td{border-bottom:1px solid #f1dce4}
+.tbl tbody tr:nth-child(even){background:#fdf6f8}
+.tbl tbody tr:hover{background:#fbe6ed}
+.tbl tr.sel{background:#f8d9e3}
+.card,.cc{background:#fff;border:1px solid #ecc9d6;box-shadow:0 8px 22px rgba(138,52,82,.09)}
+input,select,textarea{border-color:#e2c4d0}
+input:focus,select:focus,textarea:focus{outline:2px solid #e8a9bf;border-color:#8a3452}
+.pill{font-weight:600;padding:3px 11px}
+.p-g{background:#cdeedb;color:#14683a}.p-a{background:#fde3b0;color:#8a5a10}.p-b{background:#cfe0fb;color:#1b4aa8}.p-r{background:#fccdd2;color:#a3262f}.p-o{background:#fbd8bd;color:#8a4a10}
+.tabs{border-bottom:2px solid var(--line)}.tabs a{font-weight:500}.tabs a.on{font-weight:600;border-color:#8a3452;color:#8a3452}
+.chip{border-color:#e2c4d0}.chip.on{background:linear-gradient(135deg,#a8416a,#7b2a47);border-color:#7b2a47}
+.mbox{border-top:5px solid #8a3452}
+.note{box-shadow:0 4px 12px rgba(0,0,0,.04)}
+
+@media(max-width:860px){
+  .side{padding:12px 4vw;flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .side a{margin:0;padding:8px 12px}
+  .side a.out{margin:0 0 0 auto}
+}
+
+/* ---------- Loading state (shown while data arrives, so the page never looks empty or jumpy) ---------- */
+@keyframes ya-shimmer{to{background-position:-200% 0}}
+.stats:empty{height:92px;border-radius:12px;background:linear-gradient(90deg,#f6e3ea 25%,#fcf1f4 50%,#f6e3ea 75%);background-size:200% 100%;animation:ya-shimmer 1.2s linear infinite}
+#cal:empty,#v:empty,#side:empty{min-height:150px;border-radius:12px;background:linear-gradient(90deg,#f6e3ea 25%,#fcf1f4 50%,#f6e3ea 75%);background-size:200% 100%;animation:ya-shimmer 1.2s linear infinite}
+.tbl tbody:empty::before{content:"Loading…";display:block;padding:22px 14px;color:#85707a}
+@media (prefers-reduced-motion:reduce){.stats:empty,#cal:empty,#v:empty,#side:empty{animation:none}}
