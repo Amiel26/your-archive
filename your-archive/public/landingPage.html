@@ -262,6 +262,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G=['g1','g2','g3','g4','g5','g6','g7'],rg=()=>G[Math.floor(Math.random()*7)];
 const bg=o=>o.img?` style="background:url('${o.img}') center/cover"`:'';
+const bgc=o=>o.img?` style="background:#fff url('${o.img}') center/contain no-repeat;background-origin:content-box;padding:10px"`:''; // camera photos: show the whole camera
 const SL=(t,g,h,m,p,c,l)=>({t,g,img:'',h,m,p,c,l});
 const C=(id,kind,name,sub,g,day,week,s)=>({status:'Available Now',id,kind,name,sub,g,img:'',day,week,a1:s[0],v1:s[1],a2:s[2],v2:s[3],a3:s[4],v3:s[5]});
 const K=(dur,cat,title,desc,inst,g)=>({dur,cat,title,desc,inst,g,img:'',video:''});
@@ -355,7 +356,7 @@ window.addEventListener('resize',render);
 /* ---------- vault ---------- */
 function drawCams(){
  const g=$('camGrid');
- g.innerHTML=st.cams.map((c,i)=>`<article class="card"><div class="cardtop"><b>● ${esc(c.status)}</b><span>ID: ${esc(c.id)}</span></div><div class="ph ${c.g}${c.img?'':' noimg'}"${bg(c)}></div><div class="kind">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.sub)}</div>${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div class="spec"><span>${esc(c['a'+n])}</span><span>${esc(c['v'+n])}</span></div>`).join('')}<div class="price"><div><b>₱${esc(c.day)}</b> / day<small>₱${esc(c.week)} / 7+ Days</small></div><button class="btn" onclick="location.href='cameraDetails.html?id=${c.dbid||''}'">Reserve Camera</button></div></article>`).join('');
+ g.innerHTML=st.cams.map((c,i)=>`<article class="card"><div class="cardtop"><b>● ${esc(c.status)}</b><span>ID: ${esc(c.id)}</span></div><div class="ph ${c.img?'':c.g+' noimg'}"${bgc(c)}></div><div class="kind">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.sub)}</div>${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div class="spec"><span>${esc(c['a'+n])}</span><span>${esc(c['v'+n])}</span></div>`).join('')}<div class="price"><div><b>₱${esc(c.day)}</b> / day<small>₱${esc(c.week)} / 7+ Days</small></div><button class="btn" onclick="location.href='cameraDetails.html?id=${c.dbid||''}'">Reserve Camera</button></div></article>`).join('');
 }
 
 /* ---------- masterclasses / video ---------- */
