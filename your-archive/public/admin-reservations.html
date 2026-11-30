@@ -146,7 +146,7 @@ async function loadData(){
  const err=c.error||p.error||r.error;if(err){toast('Could not load data: '+err.message);return}
  D.cams=c.data.map(x=>({dbid:x.id,id:'#'+x.code,name:x.name,abbr:x.name,lens:'',cat:'',day:+x.day_rate,week:+x.week_rate,status:'Available',img:''}));
  D.custs=p.data.map(x=>({dbid:x.id,name:x.full_name||'(no name)',mobile:x.phone||'—',email:'',id:'',bookings:0,spent:0,checks:[],prior:0,address:''}));
- D.res=r.data.map(x=>({dbid:x.id,ref:x.ref,cust:x.customer_name,cam:'#'+x.camera_code,s:x.start_date,e:x.end_date,total:+x.total,pay:x.payment_label,st:x.status_label,mode:x.fulfillment_mode,addr:x.delivery_address,ext:x.extension_days,contract:x.contract_path}));
+ D.res=r.data.map(x=>({dbid:x.id,ref:x.ref,cust:x.customer_name,cam:'#'+x.camera_code,s:x.start_date,e:x.end_date,total:+x.total,pay:x.payment_label,st:x.status_label,mode:x.fulfillment_mode,addr:x.delivery_address,ext:x.extension_days,contract:x.contract_path,uid:x.user_id}));
 }
 
 const R=ref=>D.res.find(r=>r.ref===ref),P0=new URLSearchParams(location.search);
@@ -160,9 +160,88 @@ async function extAct(fn,r){const{error}=await sb.rpc(fn,{p_booking:r.dbid});clo
 async function setSt(r,st){const{error}=await sb.rpc('admin_set_booking_status',{p_booking:r.dbid,p_status:DBST[st]});
  if(error){toast(error.message);return false}
  await loadData();draw();return true}
-function view(ref){const r=R(ref),c=cust(r.cust);const acts={Pending:[['Approve','Confirmed'],['Reject','Rejected']],Confirmed:[['Mark out now','Out now'],['Cancel booking','Cancelled']],'Out now':[['Mark returned','Returned']],Overdue:[['Mark returned','Returned']]}[r.st]||[];
- modal(`<h3>Reservation ${r.ref}</h3>${[['Customer',r.cust],['Mobile',c?c.mobile:'—'],['Camera',sn(r.cam)],['Dates',fd(r.s,r.e)+' ('+nd(r.s,r.e)+' days)'],['Total',peso(r.total)],['Payment',r.pay],['Status',r.st],['Pick-up / delivery',(r.mode||'—')+(r.mode==='Delivery'&&r.addr?' — '+r.addr:'')]].map(x=>`<div class="rowl"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}${r.ext?`<p style="font-size:12px;color:#8a5a10;margin-top:10px">Extension requested: +${r.ext} day${r.ext>1?'s':''} <a class="lnk b" id="xa">Approve</a><span class="dot">·</span><a class="lnk" id="xd">Decline</a></p>`:''}${r.contract?'<p style="margin-top:8px"><a class="lnk b" id="ctr">View signed contract</a></p>':''}<div class="mact">${acts.map((a,i)=>`<button class="btn${i?' o':''} sm" data-s="${a[1]}">${a[0]}</button>`).join('')}<button class="btn o sm" id="cl">Close</button></div>`);
- $$('#mdl [data-s]').forEach(b=>b.onclick=async()=>{closeM();if(await setSt(r,b.dataset.s))toast(r.ref+' → '+b.dataset.s)});$('cl').onclick=closeM;if($('xa'))$('xa').onclick=()=>extAct('admin_approve_extension',r);if($('xd'))$('xd').onclick=()=>extAct('admin_reject_extension',r);if($('ctr'))$('ctr').onclick=async()=>{const{data}=await sb.storage.from('customer-ids').createSignedUrl(r.contract,300);if(data)window.open(data.signedUrl,'_blank')}}
+function view(ref){const r=R(ref);const acts={Pending:[['Approve','Confirmed'],['Reject','Rejected']],Confirmed:[['Mark out now','Out now'],['Cancel booking','Cancelled']],'Out now':[['Mark returned','Returned']],Overdue:[['Mark returned','Returned']]}[r.st]||[];
+ const row=(k,v)=>`<div class="rowl"><span>${k}</span><span style="text-align:right">${v}</span></div>`;
+ modal(`<style>
+ .vsec{font:400 16px var(--serif,Georgia,serif);margin:18px 0 8px;color:var(--ink,#2a1c22)}
+ .vdocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+ .vdoc{display:block;border:1px solid var(--line,#efcdd6);border-radius:8px;overflow:hidden;background:#fff;text-decoration:none;color:inherit;transition:border-color .2s}
+ .vdoc:hover{border-color:var(--mar,#8a3452)}
+ .vdoc .im{height:110px;background:#f7eef1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut,#85707a)}
+ .vdoc small{display:block;padding:7px 9px;font-size:11px;color:var(--mut,#85707a)}
+ .vdoc.miss{border-style:dashed}.vdoc.miss .im{background:#fff}
+ .vbig{position:fixed;inset:0;background:rgba(20,10,15,.85);display:flex;align-items:center;justify-content:center;z-index:200;padding:3vw;cursor:zoom-out}
+ .vbig img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+ .vbig p{position:fixed;top:14px;left:0;right:0;text-align:center;color:#fff;font-size:13px}
+ </style>
+ <h3>Reservation ${esc(r.ref)}</h3>
+ <div class="vsec" style="margin-top:4px">Booking</div>
+ ${row('Camera',esc(sn(r.cam)))}${row('Dates',esc(fd(r.s,r.e)+' ('+nd(r.s,r.e)+' day'+(nd(r.s,r.e)>1?'s':'')+')'))}${row('Total',peso(r.total))}${row('Payment',esc(r.pay))}${row('Status',esc(r.st))}
+ ${row('Pick-up / delivery',esc((r.mode||'—')+(r.mode==='Delivery'&&r.addr?' — '+r.addr:'')))}
+ <div id="vbk"></div>
+ ${r.ext?`<p style="font-size:12px;color:#8a5a10;margin-top:10px">Extension requested: +${r.ext} day${r.ext>1?'s':''} <a class="lnk b" id="xa">Approve</a><span class="dot">·</span><a class="lnk" id="xd">Decline</a></p>`:''}
+ <div class="vsec">Customer</div>
+ <div id="vcu">${row('Name',esc(r.cust))}<p style="font-size:12px;color:var(--mut);margin-top:8px">Loading customer details…</p></div>
+ <div class="vsec">Verification documents</div>
+ <div id="vdo"><p style="font-size:12px;color:var(--mut)">Loading documents…</p></div>
+ <div class="vsec">Payments</div>
+ <div id="vpa"><p style="font-size:12px;color:var(--mut)">Loading payments…</p></div>
+ ${r.contract?'<p style="margin-top:14px"><a class="lnk b" id="ctr">View signed contract</a></p>':''}
+ <div class="mact">${acts.map((a,i)=>`<button class="btn${i?' o':''} sm" data-s="${a[1]}">${a[0]}</button>`).join('')}<button class="btn o sm" id="cl">Close</button></div>`,'min(760px,100%)');
+ $$('#mdl [data-s]').forEach(b=>b.onclick=async()=>{closeM();if(await setSt(r,b.dataset.s))toast(r.ref+' → '+b.dataset.s)});$('cl').onclick=closeM;
+ if($('xa'))$('xa').onclick=()=>extAct('admin_approve_extension',r);if($('xd'))$('xd').onclick=()=>extAct('admin_reject_extension',r);
+ if($('ctr'))$('ctr').onclick=async()=>{const{data}=await sb.storage.from('customer-ids').createSignedUrl(r.contract,300);if(data)window.open(data.signedUrl,'_blank')};
+ viewExtra(r)}
+
+// Loads the private details for one reservation: profile, documents, booking extras, payments + receipts
+const DOCS=[['id1','Government ID #1'],['id2','Government ID #2'],['billing','Proof of billing'],['selfie','Holding both IDs']];
+const isPdf=p=>/\.pdf$/i.test(p||'');
+async function signed(bucket,paths){const ok=paths.filter(Boolean);if(!ok.length)return{};
+ const{data,error}=await sb.storage.from(bucket).createSignedUrls(ok,600);if(error||!data)return{};
+ const m={};data.forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl});return m}
+function tile(label,path,url){
+ if(!path)return `<div class="vdoc miss"><div class="im">Not uploaded</div><small>${esc(label)}</small></div>`;
+ if(!url)return `<div class="vdoc miss"><div class="im">Can't open file</div><small>${esc(label)}</small></div>`;
+ if(isPdf(path))return `<a class="vdoc" href="${esc(url)}" target="_blank" rel="noopener"><div class="im">PDF · open ↗</div><small>${esc(label)}</small></a>`;
+ return `<a class="vdoc" href="${esc(url)}" data-big="${esc(url)}" data-cap="${esc(label)}"><div class="im" style="background-image:url('${esc(url)}')"></div><small>${esc(label)} · click to enlarge</small></a>`}
+async function viewExtra(r){
+ const here=()=>document.getElementById('vdo'); // modal may have been closed or reopened meanwhile
+ const row=(k,v)=>`<div class="rowl"><span>${k}</span><span style="text-align:right;word-break:break-word">${v}</span></div>`;
+ const link=u=>{if(!u)return '—';const h=/^https?:\/\//i.test(u)?u:'https://'+u;return `<a class="lnk b" href="${esc(h)}" target="_blank" rel="noopener">${esc(u)}</a>`};
+ const [pr,bk,py,em]=await Promise.all([
+  r.uid?sb.from('profiles').select('full_name,phone,address,facebook,instagram,id_docs,id_status').eq('id',r.uid).maybeSingle():Promise.resolve({data:null}),
+  sb.from('bookings').select('purpose,pickup_time,created_at,walkin_name,walkin_phone').eq('id',r.dbid).maybeSingle(),
+  sb.from('payments').select('id,kind,method,amount,status,proof_path,created_at').eq('booking_id',r.dbid).order('created_at'),
+  r.uid?sb.from('admin_customers').select('email').eq('id',r.uid).maybeSingle():Promise.resolve({data:null})]);
+ if(!here())return;
+ // booking extras
+ const b=bk.data||{};
+ $('vbk').innerHTML=(b.purpose?row('Purpose',esc(b.purpose)):'')+(b.pickup_time?row('Pick-up / return time',esc(b.pickup_time)):'')+(b.created_at?row('Booked on',esc(new Date(b.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))):'');
+ // customer
+ const p=pr.data;
+ if(!r.uid||!p){
+  $('vcu').innerHTML=row('Name',esc(b.walkin_name||r.cust))+row('Mobile',esc(b.walkin_phone||'—'))+`<p style="font-size:12px;color:var(--mut);margin-top:8px">${r.uid?(pr.error?'Could not load profile: '+esc(pr.error.message):'No profile found for this customer.'):'Walk-in booking: no online account.'}</p>`;
+  $('vdo').innerHTML=`<p style="font-size:12px;color:var(--mut)">${r.uid?'No documents on file.':'Walk-in booking: check IDs in person.'}</p>`;
+ }else{
+  $('vcu').innerHTML=row('Name',esc(p.full_name||r.cust))+row('Mobile',esc(p.phone||'—'))+row('Email',em.data&&em.data.email?`<a class="lnk b" href="mailto:${esc(em.data.email)}">${esc(em.data.email)}</a>`:'—')+row('Address',esc(p.address||'—'))+row('Facebook',link(p.facebook))+row('Instagram',link(p.instagram))+row('ID verification',pill(p.id_status?String(p.id_status).replace(/^./,c=>c.toUpperCase()):'Pending'))+
+   `<p style="font-size:12px;margin-top:8px"><a class="lnk b" href="admin-customers.html">Open in Customers to tick the verification checklist →</a></p>`;
+  const d=p.id_docs||{},urls=await signed('customer-ids',DOCS.map(([k])=>d[k]));if(!here())return;
+  $('vdo').innerHTML=`<div class="vdocs">${DOCS.map(([k,l])=>tile(l,d[k],urls[d[k]])).join('')}</div><p style="font-size:11px;color:var(--mut);margin-top:6px">Private files. Links expire after 10 minutes; reopen the reservation to refresh them.</p>`;
+ }
+ // payments + receipts
+ const pays=py.data||[];
+ if(py.error)$('vpa').innerHTML=`<p style="font-size:12px;color:#a3262f">Could not load payments: ${esc(py.error.message)}</p>`;
+ else if(!pays.length)$('vpa').innerHTML='<p style="font-size:12px;color:var(--mut)">No payments recorded yet.</p>';
+ else{const ru=await signed('payment-proofs',pays.map(x=>x.proof_path));if(!here())return;
+  const KL={down_payment:'50% down payment',deposit:'Security deposit',security_deposit:'Security deposit',balance:'Balance',refund:'Deposit refund',deposit_refund:'Deposit refund'};
+  $('vpa').innerHTML=pays.map(x=>{const u=ru[x.proof_path];return row(esc(KL[String(x.kind||'').toLowerCase()]||String(x.kind||'Payment').replace(/_/g,' '))+` <span style="color:var(--mut)">· ${esc(x.method||'—')}</span>`,
+   `${peso(x.amount||0)} · ${esc(String(x.status||'').replace(/_/g,' '))}${x.proof_path?(u?(isPdf(x.proof_path)?` · <a class="lnk b" href="${esc(u)}" target="_blank" rel="noopener">Receipt (PDF) ↗</a>`:` · <a class="lnk b" href="${esc(u)}" data-big="${esc(u)}" data-cap="Receipt">View receipt</a>`):' · receipt can\'t be opened'):' · no receipt yet'}`)}).join('')+`<p style="font-size:12px;margin-top:8px"><a class="lnk b" href="admin-payments.html">Verify payments in Payments →</a></p>`}
+}
+// Click a photo to see it large; click again or press Escape to close
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#mdl [data-big]');if(!a)return;e.preventDefault();
+ const o=document.createElement('div');o.className='vbig';o.innerHTML=`<p>${esc(a.dataset.cap||'')} · click anywhere to close · <a href="${esc(a.dataset.big)}" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">open in new tab</a></p><img src="${esc(a.dataset.big)}" alt="">`;
+ o.onclick=ev=>{if(ev.target.tagName!=='A')o.remove()};document.body.appendChild(o)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.vbig');if(o){o.remove();e.stopImmediatePropagation()}}},true);
 function contact(ref){const r=R(ref),c=cust(r.cust);modal(`<h3>Contact ${esc(r.cust)}</h3><p style="font-size:13px;color:var(--mut);margin-bottom:10px">${esc(c?c.mobile:'')} · ${esc(sn(r.cam))} was due ${fd(r.s,r.e)}</p><textarea id="msg" rows="4">Hi ${esc(r.cust.split(' ')[0])}, your rental ${r.ref} (${esc(sn(r.cam))}) is overdue. Please return it as soon as possible. Late fees may apply.</textarea><div class="mact"><button class="btn sm" id="sd">Send reminder</button><button class="btn o sm" id="cl">Cancel</button></div>`);$('sd').onclick=()=>{closeM();toast('Reminder sent to '+(c?c.mobile:''))};$('cl').onclick=closeM}
 function walkin(d){modal(`<h3>Walk-in booking</h3><div class="g2"><label class="fld f2">Customer<input id="wc" list="cl" placeholder="Full name"><datalist id="cl">${D.custs.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></label><label class="fld f2">Camera<select id="wm">${D.cams.map(c=>`<option value="${c.id}">${esc(c.name)} · ${peso(c.day)}/day</option>`).join('')}</select></label><label class="fld">Start<input type="date" id="ws" value="${d||TODAY}"></label><label class="fld">End<input type="date" id="we" value="${d||TODAY}"></label><label class="fld f2">Payment<select id="wp"><option>Unpaid</option><option>Deposit paid</option><option>Paid</option></select></label></div><p id="er" style="color:#a3262f;font-size:12px;margin-top:8px"></p><div class="mact"><button class="btn sm" id="ok">Create booking</button><button class="btn o sm" id="cn">Cancel</button></div>`);
  $('cn').onclick=closeM;$('ok').onclick=async()=>{const n=$('wc').value.trim(),m=$('wm').value,s=$('ws').value,e=$('we').value,er=$('er'),ok=$('ok');
