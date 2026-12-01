@@ -124,7 +124,7 @@ const cam=id=>D.cams.find(c=>c.id===id)||{name:'?',abbr:'?',day:0,week:0};
 const sn=id=>cam(id).name.replace('DJI ','');
 const cust=n=>D.custs.find(c=>c.name===n);
 const short=n=>{const p=n.split(' ');return p[0]+' '+p[p.length-1][0]+'.'};
-const price=(c,n)=>Math.floor(n/7)*c.week+(n%7)*c.day;
+const price=(c,n)=>{const d=+c.day||0,m=+c.mid||d,l=+c.long||(+c.week?Math.round(c.week/7):m);return n*(n>=7?l:n>=4?m:d)}; // 1–3 / 4–6 / 7+ day rates
 const ACTIVE=['Pending','Confirmed','Out now','Overdue'];
 const effEnd=r=>r.st==='Overdue'&&r.e<TODAY?TODAY:r.e;
 const onDay=(r,d)=>r.s<=d&&d<=effEnd(r)&&r.st!=='Cancelled'&&r.st!=='Rejected';
@@ -148,10 +148,10 @@ const sb=window.sbAdmin; // signed-in admin client from admin-auth.js
 const abbr=n=>n.replace(/\s*\(.*\)/,'').replace('DJI ','').replace(/^(Osmo|EOS|Fujifilm|Kodak PIXPRO)\s*/i,'')||n;
 async function loadData(){
  const[c,r]=await Promise.all([
-  sb.from('cameras').select('id,code,name,day_rate,week_rate').order('created_at'),
+  sb.from('cameras').select('*').order('created_at'),
   sb.from('admin_reservations').select('*').neq('raw_status','expired')]);
  const err=c.error||r.error;if(err){toast('Could not load calendar: '+err.message);return}
- D.cams=c.data.map(x=>({dbid:x.id,id:'#'+x.code,name:x.name,abbr:abbr(x.name),lens:'',cat:'',day:+x.day_rate,week:+x.week_rate,status:'Available',img:''}));
+ D.cams=c.data.map(x=>({dbid:x.id,id:'#'+x.code,name:x.name,abbr:abbr(x.name),lens:'',cat:'',day:+x.day_rate,mid:+x.rate_4_6||0,long:+x.rate_7_plus||0,week:+x.week_rate,status:'Available',img:''}));
  D.res=r.data.map(x=>({dbid:x.id,ref:x.ref,cust:x.customer_name,cam:'#'+x.camera_code,s:x.start_date,e:x.end_date,total:+x.total,pay:x.payment_label,st:x.status_label}));
 }
 let y=+TODAY.slice(0,4),m=+TODAY.slice(5,7)-1,cf='';

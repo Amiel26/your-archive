@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Archive – Archival Vault & Rental Catalog</title>
 <script src="site-nav.js"></script>
+<script src="rates.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -135,7 +136,7 @@ async function loadCatalog(){
  const{data,error}=await sb.from('cameras').select('*,categories(name)').order('day_rate');
  if(error){$('grid').innerHTML='<div class="empty">Could not load cameras. Please refresh the page.</div>';return false}
  cams=data.map(r=>{const x=Array.isArray(r.specs)?r.specs:[],a=n=>x[n]?x[n].label:'',v=n=>x[n]?x[n].value:'';
-  return{dbid:r.id,brand:brandOf(r),status:r.status==='available'?'Available Now':'In Service',id:'#'+r.code,kind:r.categories?r.categories.name:'Camera',name:r.name,sub:r.subtitle||'',img:r.image_path?sb.storage.from('camera-images').getPublicUrl(r.image_path).data.publicUrl:'',day:r.day_rate,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
+  return{dbid:r.id,brand:brandOf(r),mid:r.rate_4_6,long:r.rate_7_plus,status:r.status==='available'?'Available Now':'In Service',id:'#'+r.code,kind:r.categories?r.categories.name:'Camera',name:r.name,sub:r.subtitle||'',img:r.image_path?sb.storage.from('camera-images').getPublicUrl(r.image_path).data.publicUrl:'',day:r.day_rate,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
  return true}
 const sel=new Set(),selB=new Set();
 function visible(){
@@ -152,10 +153,11 @@ function draw(){
   <div class="photo${c.img?' has':''}"><div class="tags"><span>${esc(c.brand)}</span><span>${esc(c.kind)}</span><span>${esc(c.status)}</span></div>
    ${c.img?`<img src="${c.img}" alt="${esc(c.name)}">`:ICON}</div>
   <div class="body">
-   <div class="top"><span>ID: ${esc(c.id)}</span><b>₱${pr(c.day)} <small>/day</small></b></div>
+   <div class="top"><span>ID: ${esc(c.id)}</span><b><small>from</small> ₱${pr(Rates.tiers(c).l)} <small>/day</small></b></div>
    <h4>${esc(c.name)}</h4><p>${esc(c.sub)}</p>
    <div class="spec">${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div><small>${esc(c['a'+n])}</small>${esc(c['v'+n])}</div>`).join('')}</div>
-   <div class="foot"><span>₱${pr(c.week)} / 7 Days</span><a class="btn" href="cameraDetails.html?id=${c.dbid}">View Details &amp; Reserve</a></div>
+   <div style="margin:10px 0 2px">${Rates.strip(c,{small:true})}</div>
+   <div class="foot"><span>Longer rentals cost less per day</span><a class="btn" href="cameraDetails.html?id=${c.dbid}">View Details &amp; Reserve</a></div>
   </div></article>`).join(''):'<div class="empty">No cameras match your filters.</div>';
 }
 function drawCats(){

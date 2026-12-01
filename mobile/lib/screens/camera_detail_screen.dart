@@ -33,8 +33,7 @@ class CameraDetailScreen extends StatelessWidget {
         Text(c.name, style: const TextStyle(fontSize: 24, fontFamily: 'serif', color: AppColors.ink)),
         if (c.subtitle.isNotEmpty) Text(c.subtitle, style: const TextStyle(color: AppColors.muted)),
         const SizedBox(height: 10),
-        Text('${peso(c.dayRate)} / day  ·  ${peso(c.weekRate)} / week',
-            style: const TextStyle(fontSize: 16, color: AppColors.maroon, fontWeight: FontWeight.w600)),
+        RateStrip(c),
         if (c.description.isNotEmpty) ...[const SizedBox(height: 12), Text(c.description)],
         if (c.specs.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -60,6 +59,37 @@ class CameraDetailScreen extends StatelessWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+/// The three per-day rates, in the same pink pill as the website.
+class RateStrip extends StatelessWidget {
+  final Camera camera;
+  const RateStrip(this.camera, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    Widget cell(num v, String l) => Expanded(
+          child: Column(children: [
+            Text.rich(TextSpan(children: [
+              TextSpan(text: NumberFormat('#,##0').format(v), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              const TextSpan(text: '/day', style: TextStyle(fontSize: 11)),
+            ])),
+            Text(l, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .6)),
+          ]),
+        );
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(999), border: Border.all(color: const Color(0xFFE3A6BF), width: 2)),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: AppColors.pinkDark),
+        child: Row(children: [
+          cell(camera.dayRate, '1-3 DAYS'),
+          cell(camera.rate4to6, '4-6 DAYS'),
+          cell(camera.rate7plus, '7+ DAYS'),
+        ]),
+      ),
     );
   }
 }

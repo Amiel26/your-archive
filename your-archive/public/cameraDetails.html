@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camera details — Your Archive</title>
 <script src="site-nav.js"></script>
+<script src="rates.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fdf1f5;--bg2:#fbe8f0;--card:#fff;--ink:#2b1d24;--mut:#8a7480;--acc:#d4789c;--accd:#b0507a;--line:#f1d3e0;
@@ -197,10 +198,7 @@ a.btn.go{text-align:center;display:block}a.btn.go.off{opacity:.5;pointer-events:
 <aside id="book">
  <div class="panel">
   <div class="sec"><span class="eyebrow">Rental Rates</span><span class="eyebrow">Per camera</span></div>
-  <div class="tiers" style="grid-template-columns:repeat(2,1fr)">
-   <div class="tier on"><span class="eyebrow">Daily</span><br><b id="rd">—</b><small>/ day</small></div>
-   <div class="tier"><span class="eyebrow">Weekly</span><br><b id="rw">—</b><small>/ 7 days</small></div>
-  </div>
+  <div id="rtiers" style="margin:8px 0 14px"></div>
   <div class="sec" style="margin-top:6px"><b>Availability</b><span class="eyebrow" id="cms"></span></div>
   <div class="mc" id="mc">
    <div class="mh"><button type="button" id="cpv" aria-label="Previous month">‹</button><b id="cmt"></b><button type="button" id="cnx" aria-label="Next month">›</button></div>
@@ -267,12 +265,13 @@ $('mg').onclick=ev=>{const b=ev.target.closest('.d[data-d]');if(!b||b.disabled)r
  days=Math.round((D0(ce)-D0(cs))/864e5)+1;calc();drawCal()};
 $('cpv').onclick=()=>{cmo--;if(cmo<0){cmo=11;cy--}drawCal()};$('cnx').onclick=()=>{cmo++;if(cmo>11){cmo=0;cy++}drawCal()};
 function toastM(m){$('mhint').textContent=m;$('mhint').style.color='#a3262f';setTimeout(()=>{$('mhint').style.color='';drawCal()},1800)}
-const price=n=>Math.floor(n/7)*cam.week_rate+Math.min((n%7)*cam.day_rate,cam.week_rate);
+const price=n=>Rates.total(cam,n); // 1–3 / 4–6 / 7+ day rates
 function calc(){
  const t=price(days),dn=Math.round(t/2);
  $('dn').textContent=days+' day'+(days===1?'':'s');
  const R=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;
- $('sum').innerHTML=R('Rental ('+days+' day'+(days===1?'':'s')+')',peso(t))+R('50% down payment (non-refundable)',peso(dn))+R('Balance, due 1 day before pick-up',peso(t-dn))+R('Security deposit (refundable)',peso(1000));
+ $('rtiers').innerHTML=Rates.strip(cam,{days});
+ $('sum').innerHTML=R('Rental ('+days+' day'+(days===1?'':'s')+' × '+peso(t/days)+')',peso(t))+R('50% down payment (non-refundable)',peso(dn))+R('Balance, due 1 day before pick-up',peso(t-dn))+R('Security deposit (refundable)',peso(1000));
  const el=$('tot');el.textContent=peso(t);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 $('dm').onclick=()=>{if(!cam||days<=1)return;days--;if(cs&&!picking){ce=addD(cs,days-1);drawCal()}calc()};
 $('dp').onclick=()=>{if(!cam||days>=30)return;if(cs&&!picking){const ne=addD(cs,days);if(busy(ne)){toastM('The next day is already booked');return}ce=ne;days++;drawCal()}else days++;calc()};
@@ -281,7 +280,7 @@ function fail(m){$('layout').outerHTML='<div class="msg">'+m+' <a href="cameraRe
 async function init(){
  const id=new URLSearchParams(location.search).get('id');
  if(!id)return fail('No camera selected.');
- const{data,error}=await sb.from('cameras').select('id,code,name,subtitle,description,day_rate,week_rate,specs,condition_grade,status,image_path,categories(name)').eq('id',id).maybeSingle();
+ const{data,error}=await sb.from('cameras').select('*,categories(name)').eq('id',id).maybeSingle();
  if(error||!data)return fail('We could not find that camera.');
  cam=data;document.title=cam.name+' — Your Archive';
  const cat=cam.categories?cam.categories.name:'Camera',avail=cam.status==='available';
@@ -289,7 +288,6 @@ async function init(){
  $('stat').innerHTML='STATUS: '+(avail?'AVAILABLE FOR BOOKING':'CURRENTLY IN SERVICE')+' &nbsp;&nbsp; ARCHIVE SPECIMEN #'+esc(cam.code);
  $('nm').textContent=cam.name;$('ld').textContent=cam.description||cam.subtitle||'';
  $('ser').textContent='ID: #'+cam.code+(cam.condition_grade!=null?'  |  GRADE: ARCHIVE MINT '+cam.condition_grade:'');
- $('rd').textContent=peso(cam.day_rate);$('rw').textContent=peso(cam.week_rate);
  const cta=$('cta');
  if(avail)cta.href='customer-availability.html?cam='+encodeURIComponent('#'+cam.code);else{cta.classList.add('off');cta.textContent='Currently in service'}
  calc();drawCal();

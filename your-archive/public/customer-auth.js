@@ -9,12 +9,12 @@ const sbCust = window.supabase.createClient(
 // Cameras customers can book (public data, read-only)
 async function loadCams() {
   const { data, error } = await sbCust.from('cameras')
-    .select('id,code,name,day_rate,week_rate,image_path,categories(name)')
+    .select('*,categories(name)')
     .eq('status', 'available').order('created_at');
   if (error) { toast('Could not load cameras: ' + error.message); return; }
   D.cams = data.map(x => ({
     dbid: x.id, id: '#' + x.code, name: x.name, abbr: x.name, lens: '',
-    cat: x.categories ? x.categories.name : '', day: +x.day_rate, week: +x.week_rate, status: 'Available',
+    cat: x.categories ? x.categories.name : '', day: +x.day_rate, mid: +x.rate_4_6 || 0, long: +x.rate_7_plus || 0, week: +x.week_rate, status: 'Available',
     img: x.image_path ? sbCust.storage.from('camera-images').getPublicUrl(x.image_path).data.publicUrl : ''
   }));
 }

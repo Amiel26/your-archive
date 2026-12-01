@@ -67,7 +67,7 @@ class _CameraCard extends StatelessWidget {
               Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink)),
               const SizedBox(height: 4),
-              Text('${peso(c.dayRate)} / day', style: const TextStyle(color: AppColors.maroon)),
+              Text('from ${peso(c.rate7plus)} / day', style: const TextStyle(color: AppColors.maroon)),
               if (!available)
                 Text(c.status.replaceAll('_', ' '), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
             ]),

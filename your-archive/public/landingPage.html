@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Archive — Museum-Grade Camera Rental</title>
 <script src="site-nav.js"></script>
+<script src="rates.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fdf1f5;--bg2:#fbe8f0;--card:#fff;--ink:#2b1d24;--mut:#8a7480;--acc:#d4789c;--accd:#c0628a;--line:#f1d3e0;
@@ -313,12 +314,12 @@ async function loadAll(){
  try{
   const[s,c,t]=await Promise.all([
    sb.from('hero_slides').select('*').order('sort_order').order('created_at'),
-   sb.from('cameras').select('id,code,name,subtitle,day_rate,week_rate,specs,status,image_path,categories(name)').order('created_at'),
+   sb.from('cameras').select('*,categories(name)').order('created_at'),
    sb.from('tutorials').select('*').eq('is_published',true).order('sort_order').order('created_at')]);
   const err=s.error||c.error||t.error;if(err)throw err;
   st.slides=s.data.map((r,i)=>({dbid:r.id,t:r.tag,g:G[i%7],img:pub('site-media',r.image_path),image_path:r.image_path,h:r.title,m:r.credit||'',p:r.description||'',c:r.camera||'',l:r.lens_sensor||''}));
   st.cams=c.data.map((r,i)=>{const x=r.specs||[],a=n=>x[n]?x[n].label:'',v=n=>x[n]?x[n].value:'';
-   return{dbid:r.id,status:STATUS_OUT[r.status]||'Available Now',id:'#'+r.code,kind:r.categories?r.categories.name:'',name:r.name,sub:r.subtitle||'',g:G[i%7],img:pub('camera-images',r.image_path),image_path:r.image_path,day:r.day_rate,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
+   return{dbid:r.id,status:STATUS_OUT[r.status]||'Available Now',id:'#'+r.code,kind:r.categories?r.categories.name:'',name:r.name,sub:r.subtitle||'',g:G[i%7],img:pub('camera-images',r.image_path),image_path:r.image_path,day:r.day_rate,mid:r.rate_4_6,long:r.rate_7_plus,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
   st.classes=t.data.map((r,i)=>({dbid:r.id,dur:r.duration_label||'',cat:r.category||'',title:r.title,desc:r.description||'',inst:r.instructor||'',video:r.video_url||'',g:G[i%7],img:pub('site-media',r.cover_path),image_path:r.cover_path}));
  }catch(e){console.error('Could not load from Supabase; showing sample content.',e)}
  buildCar();drawCams();drawCls();
@@ -373,7 +374,7 @@ window.addEventListener('resize',render);
 /* ---------- vault ---------- */
 function drawCams(){
  const g=$('camGrid');
- g.innerHTML=st.cams.map((c,i)=>`<article class="card"><div class="cardtop"><b>● ${esc(c.status)}</b><span>ID: ${esc(c.id)}</span></div><div class="ph ${c.img?'':c.g+' noimg'}"${bgc(c)}></div><div class="kind">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.sub)}</div>${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div class="spec"><span>${esc(c['a'+n])}</span><span>${esc(c['v'+n])}</span></div>`).join('')}<div class="price"><div><b>₱${esc(c.day)}</b> / day<small>₱${esc(c.week)} / 7+ Days</small></div><button class="btn" onclick="location.href='cameraDetails.html?id=${c.dbid||''}'">Reserve Camera</button></div></article>`).join('');
+ g.innerHTML=st.cams.map((c,i)=>`<article class="card"><div class="cardtop"><b>● ${esc(c.status)}</b><span>ID: ${esc(c.id)}</span></div><div class="ph ${c.img?'':c.g+' noimg'}"${bgc(c)}></div><div class="kind">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.sub)}</div>${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div class="spec"><span>${esc(c['a'+n])}</span><span>${esc(c['v'+n])}</span></div>`).join('')}<div style="margin-top:12px">${Rates.strip(c,{small:true})}</div><div class="price"><div><small>Per day, by rental length</small></div><button class="btn" onclick="location.href='cameraDetails.html?id=${c.dbid||''}'">Reserve Camera</button></div></article>`).join('');
 }
 
 /* ---------- masterclasses / video ---------- */
