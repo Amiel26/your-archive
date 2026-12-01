@@ -155,6 +155,8 @@ async function upImg(dataUrl){const blob=await(await fetch(dataUrl)).blob(),path
  const{error}=await sb.storage.from('camera-images').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return path}
 async function catId(name){name=(name||'').trim();if(!name)return null;
  const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ // match an existing category by name first (its slug may differ, e.g. 'vlogging-action'), then by slug
+ const{data:byName}=await sb.from('categories').select('id').ilike('name',name).limit(1);if(byName&&byName.length)return byName[0].id;
  const{data}=await sb.from('categories').select('id').eq('slug',slug).maybeSingle();if(data)return data.id;
  const{data:c,error}=await sb.from('categories').insert({name,slug}).select('id').single();if(error)throw error;return c.id}
 async function saveCam(c,n){
@@ -173,7 +175,7 @@ async function saveCam(c,n){
   const{error}=await(n?sb.from('cameras').insert(row):sb.from('cameras').update(row).eq('id',c.dbid));if(error)throw error;
   if(!n&&c.image_path&&c.image_path!==path)sb.storage.from('camera-images').remove([c.image_path]);
   closeM();await loadData();draw();toast(n?'Camera added':'Camera updated')
- }catch(e){er.textContent=e.code==='23505'?'That camera ID already exists.':(e.message||String(e));btn.disabled=false}}
+ }catch(e){er.textContent=e.code==='23505'?(/categor/i.test(e.message+(e.details||''))?'That category name is already used. Pick it from the list or type it exactly.':/code/i.test(e.message+(e.details||''))?'That camera ID already exists.':'Already exists: '+(e.details||e.message)):(e.message||String(e));btn.disabled=false}}
 async function delCam(c){
  const{error}=await sb.from('cameras').delete().eq('id',c.dbid);
  if(error)return $('er').textContent=error.code==='23503'?'This camera has booking history and can’t be deleted. Set its status to Retired instead.':error.message;
