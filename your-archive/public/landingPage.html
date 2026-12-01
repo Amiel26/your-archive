@@ -313,7 +313,7 @@ async function loadAll(){
  loadArch();
  try{
   const[s,c,t]=await Promise.all([
-   sb.from('hero_slides').select('*').order('sort_order').order('created_at'),
+   sb.from('hero_slides').select('*').eq('is_published',true).order('sort_order').order('created_at'),
    sb.from('cameras').select('*,categories(name)').order('created_at'),
    sb.from('tutorials').select('*').eq('is_published',true).order('sort_order').order('created_at')]);
   const err=s.error||c.error||t.error;if(err)throw err;
