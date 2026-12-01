@@ -70,7 +70,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:v
 .nav2{display:flex;gap:8px;align-items:center}.nav2 b{border:1px solid var(--line);background:#fff;border-radius:6px;padding:10px 22px;font-weight:400}
 @media(max-width:700px){.cd{min-height:70px;padding:4px}.bar{font-size:9px;padding:1px 3px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="admin-theme.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="admin-auth.js"></script>
 </head><body>
 <div class="adm"><aside class="side"><div class="logo">Your Archive</div><small>ADMIN</small><a href="admin-reservations.html">Reservations</a><a href="admin-calendar.html" class="on">Calendar</a><a href="admin-camera-inventory.html">Camera inventory</a><a href="admin-customers.html">Customers</a><a href="admin-payments.html">Payments</a><a href="admin-photo-archive.html">Photo archive</a><a class="out" id="logout" href="#">Log out</a></aside><main><div class="hd"><div><div class="eyebrow">ADMIN / CALENDAR</div><h1>Reservation Calendar</h1></div><div class="nav2"><button class="btn o" id="pv" aria-label="Previous month">‹</button><b id="mt"></b><button class="btn o" id="nx" aria-label="Next month">›</button></div></div><div class="chips" id="chips"></div><div class="cg" id="cal"></div>

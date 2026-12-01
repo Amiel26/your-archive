@@ -13,21 +13,39 @@
   window.sbAdmin = sb; // reuse on admin pages: sbAdmin.from('bookings')...
 
   var root = document.documentElement;
-  root.style.opacity = '0';
+  // Already confirmed as admin earlier in this tab: show the page straight away (the check still
+  // runs below). Only the first page in a tab stays hidden until the check passes.
+  var wasOk = !!sessionStorage.getItem(CACHE);
+  if (!wasOk) root.style.opacity = '0';
 
-  // Shared admin look. The page waits for it, so you never see an unstyled flash.
-  var themeReady = new Promise(function (resolve) {
-    var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = 'admin-theme.css';
-    l.onload = l.onerror = resolve;
-    document.head.appendChild(l);
-    setTimeout(resolve, 1500); // never block the page for longer than this
-  });
+  // Shared admin look. Pages link admin-theme.css in <head>; add it only if a page forgot.
+  var themeReady = Promise.resolve();
+  if (!document.querySelector('link[href="admin-theme.css"]')) {
+    themeReady = new Promise(function (resolve) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = 'admin-theme.css';
+      l.onload = l.onerror = resolve;
+      document.head.appendChild(l);
+      setTimeout(resolve, 1500);
+    });
+  }
 
   function reveal() {
-    root.style.transition = 'opacity .25s ease';
+    if (root.style.opacity !== '0') return;
+    root.style.transition = 'opacity .2s ease';
     root.style.opacity = '1';
   }
+
+  // Start loading the next admin page when the mouse rests on a sidebar link (Chrome/Edge),
+  // so the click feels instant. Other browsers simply ignore this.
+  try {
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      var sr = document.createElement('script');
+      sr.type = 'speculationrules';
+      sr.textContent = JSON.stringify({ prerender: [{ where: { and: [{ href_matches: '/admin-*.html' }, { not: { href_matches: '/admin-sign-in.html' } }] }, eagerness: 'moderate' }] });
+      document.head.appendChild(sr);
+    }
+  } catch (e) {}
 
   async function isAdmin(uid) {
     var p = await sb.from('profiles').select('role').eq('id', uid).maybeSingle();

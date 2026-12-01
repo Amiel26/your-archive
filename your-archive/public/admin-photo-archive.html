@@ -62,7 +62,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:v
 .wrap{max-width:1180px;margin:0 auto;padding:40px 5vw 70px}
 .cc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
 </style><style>.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}.pg .card{padding:18px}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="admin-theme.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="admin-auth.js"></script>
 </head><body>
 <div class="adm"><aside class="side"><div class="logo">Your Archive</div><small>ADMIN</small><a href="admin-reservations.html">Reservations</a><a href="admin-calendar.html">Calendar</a><a href="admin-camera-inventory.html">Camera inventory</a><a href="admin-customers.html">Customers</a><a href="admin-payments.html">Payments</a><a href="admin-photo-archive.html" class="on">Photo archive</a><a class="out" id="logout" href="#">Log out</a></aside><main><div class="hd"><div><div class="eyebrow">ADMIN / PHOTO ARCHIVE</div><h1>Photo Archive &amp; Landing Content</h1></div><button class="btn" id="upl">+ Upload photo</button></div><div class="tabs" id="tabs"></div><div id="v"></div><div class="note">Photos on the public landing and archive pages are changed here only. Customers can submit work but cannot edit published pictures.</div></main></div>

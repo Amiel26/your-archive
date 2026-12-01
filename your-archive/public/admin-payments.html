@@ -61,7 +61,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:v
 #top .acts{display:flex;gap:10px;align-items:center;font-size:12px}
 .wrap{max-width:1180px;margin:0 auto;padding:40px 5vw 70px}
 .cc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</style><link rel="stylesheet" href="admin-theme.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="admin-auth.js"></script>
 </head><body>
 <div class="adm"><aside class="side"><div class="logo">Your Archive</div><small>ADMIN</small><a href="admin-reservations.html">Reservations</a><a href="admin-calendar.html">Calendar</a><a href="admin-camera-inventory.html">Camera inventory</a><a href="admin-customers.html">Customers</a><a href="admin-payments.html" class="on">Payments</a><a href="admin-photo-archive.html">Photo archive</a><a class="out" id="logout" href="#">Log out</a></aside><main><div class="hd"><div><div class="eyebrow">ADMIN / PAYMENTS</div><h1>Payments &amp; Deposits</h1></div><button class="btn o" id="ex">Export report</button></div><div class="stats" id="stats"></div><div class="tblw"><table class="tbl"><thead><tr><th>Ref</th><th>Customer</th><th>Type</th><th>Method</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div></main></div>

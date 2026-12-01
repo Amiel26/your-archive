@@ -74,3 +74,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e8a9bf;border-color:#
 #cal:empty,#v:empty,#side:empty{min-height:150px;border-radius:12px;background:linear-gradient(90deg,#f6e3ea 25%,#fcf1f4 50%,#f6e3ea 75%);background-size:200% 100%;animation:ya-shimmer 1.2s linear infinite}
 .tbl tbody:empty::before{content:"Loading…";display:block;padding:22px 14px;color:#85707a}
 @media (prefers-reduced-motion:reduce){.stats:empty,#cal:empty,#v:empty,#side:empty{animation:none}}
+
+/* ---------- Page changes ---------- */
+/* Moving between admin pages crossfades instead of flashing white (Chrome/Edge/Safari 18+),
+   and the sidebar stays put. */
+@view-transition{navigation:auto}
+html{background:var(--bg,#fcf1f3)}
+.side{view-transition-name:admin-side}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+::view-transition-group(admin-side){animation-duration:0s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
