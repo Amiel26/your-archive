@@ -106,6 +106,7 @@ html{scroll-behavior:smooth}
   <aside>
    <h2>Curatorial Filters <small id="units">5 Units Available</small></h2>
    <div class="grp"><h3>CATEGORY</h3><div id="cats"></div></div>
+   <div class="grp"><h3>BRAND</h3><div id="brands"></div></div>
    <button class="reset" id="reset">Reset Filters</button>
   </aside>
   <section>
@@ -127,16 +128,19 @@ const ICON='<svg viewBox="0 0 100 60" fill="currentColor"><rect x="6" y="14" wid
 const sb=window.supabase.createClient('https://hvuckkuixbpuclgrniot.supabase.co','sb_publishable_N0vMPc14oH2cCaZQAmiAKg_Sk08bOEM');
 const pr=n=>Number(n).toLocaleString('en-US');
 let cams=[];
+// Brand: the admin's value, or worked out from the name (EOS → Canon, otherwise the first word)
+const KNOWN={eos:'Canon',canon:'Canon',kodak:'Kodak',dji:'DJI',fujifilm:'Fujifilm',fuji:'Fujifilm',sony:'Sony',nikon:'Nikon',gopro:'GoPro',insta360:'Insta360',panasonic:'Panasonic',lumix:'Panasonic',olympus:'Olympus',leica:'Leica',ricoh:'Ricoh',pentax:'Pentax'};
+function brandOf(r){if(r.brand&&String(r.brand).trim())return String(r.brand).trim();const w=String(r.name||'').trim().split(/\s+/)[0]||'';return KNOWN[w.toLowerCase()]||w||'Other'}
 async function loadCatalog(){
- const{data,error}=await sb.from('cameras').select('id,code,name,subtitle,day_rate,week_rate,specs,status,image_path,categories(name)').order('day_rate');
+ const{data,error}=await sb.from('cameras').select('*,categories(name)').order('day_rate');
  if(error){$('grid').innerHTML='<div class="empty">Could not load cameras. Please refresh the page.</div>';return false}
  cams=data.map(r=>{const x=Array.isArray(r.specs)?r.specs:[],a=n=>x[n]?x[n].label:'',v=n=>x[n]?x[n].value:'';
-  return{dbid:r.id,status:r.status==='available'?'Available Now':'In Service',id:'#'+r.code,kind:r.categories?r.categories.name:'Camera',name:r.name,sub:r.subtitle||'',img:r.image_path?sb.storage.from('camera-images').getPublicUrl(r.image_path).data.publicUrl:'',day:r.day_rate,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
+  return{dbid:r.id,brand:brandOf(r),status:r.status==='available'?'Available Now':'In Service',id:'#'+r.code,kind:r.categories?r.categories.name:'Camera',name:r.name,sub:r.subtitle||'',img:r.image_path?sb.storage.from('camera-images').getPublicUrl(r.image_path).data.publicUrl:'',day:r.day_rate,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
  return true}
-const sel=new Set();
+const sel=new Set(),selB=new Set();
 function visible(){
  const q=$('q').value.trim().toLowerCase();
- let l=cams.map((c,i)=>({c,i})).filter(({c})=>(!sel.size||sel.has(c.kind))&&(!q||[c.name,c.kind,c.sub,c.id].join(' ').toLowerCase().includes(q)));
+ let l=cams.map((c,i)=>({c,i})).filter(({c})=>(!sel.size||sel.has(c.kind))&&(!selB.size||selB.has(c.brand))&&(!q||[c.name,c.brand,c.kind,c.sub,c.id].join(' ').toLowerCase().includes(q)));
  const s=$('sort').value;if(s==='1')l.sort((a,b)=>a.c.day-b.c.day);if(s==='2')l.sort((a,b)=>b.c.day-a.c.day);
  return l;
 }
@@ -145,7 +149,7 @@ function draw(){
  $('count').innerHTML=`Showing <b>${l.length} Curated Instrument${l.length===1?'':'s'}</b> of ${cams.length} Vault Assets`;
  $('units').textContent=cams.length+' Units Available';
  $('grid').innerHTML=l.length?l.map(({c,i})=>`<article class="card">
-  <div class="photo${c.img?' has':''}"><div class="tags"><span>${esc(c.kind)}</span><span>${esc(c.status)}</span></div>
+  <div class="photo${c.img?' has':''}"><div class="tags"><span>${esc(c.brand)}</span><span>${esc(c.kind)}</span><span>${esc(c.status)}</span></div>
    ${c.img?`<img src="${c.img}" alt="${esc(c.name)}">`:ICON}</div>
   <div class="body">
    <div class="top"><span>ID: ${esc(c.id)}</span><b>₱${pr(c.day)} <small>/day</small></b></div>
@@ -158,9 +162,12 @@ function drawCats(){
  const k=[...new Set(cams.map(c=>c.kind))];
  $('cats').innerHTML=k.map(x=>`<label class="opt"><input type="checkbox" value="${esc(x)}"${sel.has(x)?' checked':''}>${esc(x)} <span>(${cams.filter(c=>c.kind===x).length})</span></label>`).join('');
  $('cats').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?sel.add(i.value):sel.delete(i.value);draw()});
+ const b=[...new Set(cams.map(c=>c.brand))].sort((x,y)=>x.localeCompare(y));
+ $('brands').innerHTML=b.map(x=>`<label class="opt"><input type="checkbox" value="${esc(x)}"${selB.has(x)?' checked':''}>${esc(x)} <span>(${cams.filter(c=>c.brand===x).length})</span></label>`).join('');
+ $('brands').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?selB.add(i.value):selB.delete(i.value);draw()});
 }
 $('q').oninput=draw;$('sort').onchange=draw;
-$('reset').onclick=()=>{sel.clear();$('q').value='';$('sort').value='0';drawCats();draw()};
+$('reset').onclick=()=>{sel.clear();selB.clear();$('q').value='';$('sort').value='0';drawCats();draw()};
 $('grid').innerHTML='<div class="empty">Loading cameras…</div>';
 loadCatalog().then(ok=>{if(ok){drawCats();draw()}});
 </script>

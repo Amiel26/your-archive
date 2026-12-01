@@ -249,7 +249,11 @@ draw();
  if(D.draft&&D.draft.s&&D.draft.s>=TODAY){s=D.draft.s;e=D.draft.e||s;
   if(!anyFree(s,e)){s=e=null;toast('Your earlier dates are no longer free. Please pick again')}
   else{const a=D0(s);y=a.getUTCFullYear();m=a.getUTCMonth()}}
+ // dates passed from a camera's page (?s=YYYY-MM-DD&e=YYYY-MM-DD&step=2)
+ const ps=P.get('s'),pe=P.get('e'),okd=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'');
+ if(okd(ps)&&ps>=TODAY){s=ps;e=okd(pe)&&pe>=ps?pe:ps;const a=D0(s);y=a.getUTCFullYear();m=a.getUTCMonth()}
  if(want&&D.cams.some(c=>c.id===want))cid=want;
+ if(P.get('step')==='2'&&s&&cid){if(freeRange(cid,s,e)){step=2;persist()}else toast('That camera is no longer free on those dates. Please pick again')}
  ready=true;draw();
 })();
 </script></body></html>

@@ -146,7 +146,27 @@ html{scroll-behavior:smooth}
 a.btn.go{text-align:center;display:block}a.btn.go.off{opacity:.5;pointer-events:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-</head>
+<style>.mc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:14px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mh b{font:400 15px var(--serif)}
+.mh button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--accd);cursor:pointer}
+.mh button:disabled{opacity:.35;cursor:default}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mg .h{font-size:9px;letter-spacing:.08em;color:var(--mut);text-align:center;padding:3px 0}
+.mg .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;border:0;background:#fdf6f9;color:var(--ink);cursor:pointer;font-family:var(--sans);padding:0}
+.mg .d:hover{background:var(--bg2)}
+.mg .d.t{box-shadow:inset 0 0 0 1px var(--acc)}
+.mg .d.p{color:#cdbcc4;background:transparent;cursor:default}
+.mg .d.r{background:#f6cfdb;color:#a3848f;text-decoration:line-through;cursor:not-allowed}
+.mg .d.s{background:var(--accd);color:#fff}
+.mg .d.s.mid{background:#e7a9c2}
+.mg .z{aspect-ratio:1}
+.mload{grid-column:1/-1;font-size:12px;color:var(--mut);padding:20px 0;text-align:center}
+.ml{display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--mut);margin-top:8px}
+.ml i{display:inline-block;width:9px;height:9px;border-radius:2px;background:#fdf6f9;border:1px solid var(--line);margin-right:4px;vertical-align:-1px}
+.ml i.r{background:#f6cfdb}.ml i.s{background:var(--accd);border-color:var(--accd)}
+.mhint{font-size:11px;color:var(--mut);text-align:center;margin-top:6px}
+</style></head>
 <body>
 <header id="site-nav"></header>
 <div class="crumbs"><span id="crumb">Vault</span><span class="st" id="stat"></span></div>
@@ -181,6 +201,13 @@ a.btn.go{text-align:center;display:block}a.btn.go.off{opacity:.5;pointer-events:
    <div class="tier on"><span class="eyebrow">Daily</span><br><b id="rd">—</b><small>/ day</small></div>
    <div class="tier"><span class="eyebrow">Weekly</span><br><b id="rw">—</b><small>/ 7 days</small></div>
   </div>
+  <div class="sec" style="margin-top:6px"><b>Availability</b><span class="eyebrow" id="cms"></span></div>
+  <div class="mc" id="mc">
+   <div class="mh"><button type="button" id="cpv" aria-label="Previous month">‹</button><b id="cmt"></b><button type="button" id="cnx" aria-label="Next month">›</button></div>
+   <div class="mg" id="mg"><p class="mload">Loading availability…</p></div>
+   <div class="ml"><span><i></i>Free</span><span><i class="r"></i>Booked</span><span><i class="s"></i>Your dates</span></div>
+   <p class="mhint" id="mhint">Tap a start day, then an end day.</p>
+  </div>
   <div class="sec"><b>Estimate your rental</b><span id="cnt"></span></div>
   <div class="est"><button id="dm" aria-label="Fewer days">−</button><b id="dn">3 days</b><button id="dp" aria-label="More days">+</button></div>
   <div class="sum" id="sum"></div>
@@ -204,6 +231,42 @@ const pub=(b,p)=>p?sb.storage.from(b).getPublicUrl(p).data.publicUrl:'';
 const peso=n=>'₱'+Math.round(Number(n)).toLocaleString('en-US');
 const ICON='<svg viewBox="0 0 240 180" style="width:46%;color:#6b5560" aria-hidden="true"><rect x="20" y="40" width="200" height="100" rx="10" fill="#4a4a4d"/><rect x="20" y="40" width="200" height="22" rx="10" fill="#2f2f32"/><rect x="40" y="26" width="46" height="18" rx="3" fill="#2f2f32"/><circle cx="120" cy="92" r="46" fill="#1f1f22"/><circle cx="120" cy="92" r="36" fill="#2c2c30" stroke="#6b6b70" stroke-width="3"/><circle cx="120" cy="92" r="22" fill="#14161c"/></svg>';
 let cam=null,days=3;
+/* availability calendar */
+const TODAY=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+const D0=x=>new Date(x+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),addD=(x,n)=>iso(new Date(D0(x).getTime()+n*864e5));
+const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'],MON=MONF.map(x=>x.slice(0,3));
+const fdt=x=>{const d=D0(x);return MON[d.getUTCMonth()]+' '+d.getUTCDate()};
+let ranges=[],cy=+TODAY.slice(0,4),cmo=+TODAY.slice(5,7)-1,cs=null,ce=null,picking=false,calReady=false;
+const busy=d=>ranges.some(r=>r.s<=d&&d<=r.e);
+const rangeFree=(a,b)=>{for(let d=a;d<=b;d=addD(d,1))if(busy(d))return false;return true};
+async function loadRanges(){const{data,error}=await sb.rpc('camera_booked_ranges',{p_camera_id:cam.id});if(error)throw error;
+ // the database sends "[2026-11-30,2026-12-01)": the end date is not included
+ ranges=(data||[]).map(r=>{const q=String(r.during).match(/(\d{4}-\d{2}-\d{2}),(\d{4}-\d{2}-\d{2})/);return q?{s:q[1],e:addD(q[2],-1)}:null}).filter(Boolean)}
+function drawCal(){
+ $('cmt').textContent=MONF[cmo]+' '+cy;
+ $('cpv').disabled=cy*12+cmo<=+TODAY.slice(0,4)*12+(+TODAY.slice(5,7)-1);
+ if(!calReady)return;
+ const first=new Date(Date.UTC(cy,cmo,1)).getUTCDay(),dim=new Date(Date.UTC(cy,cmo+1,0)).getUTCDate();
+ let h=['S','M','T','W','T','F','S'].map(x=>`<div class="h">${x}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<div class="z"></div>';
+ for(let d=1;d<=dim;d++){const x=iso(new Date(Date.UTC(cy,cmo,d))),past=x<TODAY,bk=!past&&busy(x),sel=cs&&x>=cs&&x<=ce;
+  const cl=['d',past?'p':bk?'r':'',sel?'s':'',sel&&x!==cs&&x!==ce?'mid':'',x===TODAY?'t':''].filter(Boolean).join(' ');
+  h+=`<button type="button" class="${cl}" data-d="${x}"${past||bk?' disabled':''} aria-label="${fdt(x)}${bk?', booked':past?'':', free'}">${d}</button>`}
+ $('mg').innerHTML=h;
+ const n=cs?Math.round((D0(ce)-D0(cs))/864e5)+1:0;
+ $('mhint').textContent=!cs?'Tap a start day, then an end day.':picking?'Now tap your last day (or the same day for 1 day).':fdt(cs)+(cs===ce?'':' – '+fdt(ce))+' · '+n+' day'+(n>1?'s':'')+' · free ✓';
+ const up=ranges.filter(r=>r.e>=TODAY).length;$('cms').textContent=up?up+' booking'+(up>1?'s':'')+' ahead':'Wide open';
+ updCta()}
+function updCta(){const cta=$('cta');if(!cam||cam.status!=='available')return;
+ const q='?cam='+encodeURIComponent('#'+cam.code)+(cs&&!picking?'&s='+cs+'&e='+ce+'&step=2':'');
+ cta.href='customer-availability.html'+q;
+ cta.textContent=cs&&!picking?'Reserve '+fdt(cs)+(cs===ce?'':' – '+fdt(ce))+' →':'Check dates & reserve'}
+$('mg').onclick=ev=>{const b=ev.target.closest('.d[data-d]');if(!b||b.disabled)return;const x=b.dataset.d;
+ if(picking&&x>=cs){if(!rangeFree(cs,x)){toastM('Those dates include a booked day');return}ce=x;picking=false}
+ else{cs=ce=x;picking=true}
+ days=Math.round((D0(ce)-D0(cs))/864e5)+1;calc();drawCal()};
+$('cpv').onclick=()=>{cmo--;if(cmo<0){cmo=11;cy--}drawCal()};$('cnx').onclick=()=>{cmo++;if(cmo>11){cmo=0;cy++}drawCal()};
+function toastM(m){$('mhint').textContent=m;$('mhint').style.color='#a3262f';setTimeout(()=>{$('mhint').style.color='';drawCal()},1800)}
 const price=n=>Math.floor(n/7)*cam.week_rate+Math.min((n%7)*cam.day_rate,cam.week_rate);
 function calc(){
  const t=price(days),dn=Math.round(t/2);
@@ -211,7 +274,8 @@ function calc(){
  const R=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;
  $('sum').innerHTML=R('Rental ('+days+' day'+(days===1?'':'s')+')',peso(t))+R('50% down payment (non-refundable)',peso(dn))+R('Balance, due 1 day before pick-up',peso(t-dn))+R('Security deposit (refundable)',peso(1000));
  const el=$('tot');el.textContent=peso(t);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-$('dm').onclick=()=>{if(cam&&days>1){days--;calc()}};$('dp').onclick=()=>{if(cam&&days<30){days++;calc()}};
+$('dm').onclick=()=>{if(!cam||days<=1)return;days--;if(cs&&!picking){ce=addD(cs,days-1);drawCal()}calc()};
+$('dp').onclick=()=>{if(!cam||days>=30)return;if(cs&&!picking){const ne=addD(cs,days);if(busy(ne)){toastM('The next day is already booked');return}ce=ne;days++;drawCal()}else days++;calc()};
 const tr=$('track');$('pn').onclick=()=>tr.scrollBy({left:314});$('pp').onclick=()=>tr.scrollBy({left:-314});
 function fail(m){$('layout').outerHTML='<div class="msg">'+m+' <a href="cameraRent.html">Back to all cameras</a></div>'}
 async function init(){
@@ -228,7 +292,8 @@ async function init(){
  $('rd').textContent=peso(cam.day_rate);$('rw').textContent=peso(cam.week_rate);
  const cta=$('cta');
  if(avail)cta.href='customer-availability.html?cam='+encodeURIComponent('#'+cam.code);else{cta.classList.add('off');cta.textContent='Currently in service'}
- calc();
+ calc();drawCal();
+ loadRanges().then(()=>{calReady=true;drawCal()}).catch(e=>{$('mg').innerHTML='<p class="mload">Could not load availability. Please refresh.</p>'});
  const specs=Array.isArray(cam.specs)?cam.specs:[];
  if(specs.length){$('specs').hidden=false;$('rows').innerHTML=specs.map(x=>`<div class="row"><div><b>${esc(x.label)}</b></div><span>${esc(x.value)}</span></div>`).join('')}
  // photos: main image + extra camera_images

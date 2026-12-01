@@ -139,13 +139,15 @@ const sb=window.sbAdmin; // signed-in admin client from admin-auth.js
 PC.Retired='p-n';
 const stOut={available:'Available',maintenance:'Maintenance',retired:'Retired'},stIn={Available:'available',Maintenance:'maintenance',Retired:'retired'};
 const pubUrl=p=>p?sb.storage.from('camera-images').getPublicUrl(p).data.publicUrl:'';
+let hasBrand=false; // true once the brand column exists (supabase/camera-brand.sql)
 async function loadData(){
  const[c,b]=await Promise.all([
-  sb.from('cameras').select('id,code,name,day_rate,week_rate,status,image_path,categories(name)').order('created_at'),
+  sb.from('cameras').select('*,categories(name)').order('created_at'),
   sb.from('admin_reservations').select('camera_code').eq('raw_status','active')]);
  const err=c.error||b.error;if(err){toast('Could not load cameras: '+err.message);return}
  const out=new Set(b.data.map(x=>x.camera_code));
- D.cams=c.data.map(x=>({dbid:x.id,id:'#'+x.code,name:x.name,abbr:x.name,lens:'',cat:x.categories?x.categories.name:'',day:+x.day_rate,week:+x.week_rate,status:x.status==='available'&&out.has(x.code)?'Rented out':stOut[x.status],img:pubUrl(x.image_path),image_path:x.image_path}));
+ hasBrand=!c.data.length||'brand' in c.data[0];
+ D.cams=c.data.map(x=>({dbid:x.id,id:'#'+x.code,name:x.name,brand:x.brand||'',abbr:x.name,lens:'',cat:x.categories?x.categories.name:'',day:+x.day_rate,week:+x.week_rate,status:x.status==='available'&&out.has(x.code)?'Rented out':stOut[x.status],img:pubUrl(x.image_path),image_path:x.image_path}));
 }
 async function upImg(dataUrl){const blob=await(await fetch(dataUrl)).blob(),path='cameras/'+crypto.randomUUID()+'.jpg';
  const{error}=await sb.storage.from('camera-images').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return path}
@@ -164,6 +166,7 @@ async function saveCam(c,n){
   if(!c.img)path=null;else if(c.img.startsWith('data:'))path=await upImg(c.img);
   const status=$('a6').value;
   const row={code:id.replace(/^#/,''),name,category_id:await catId($('a3').value),day_rate:day,week_rate:week,status:stIn[status]||'available',is_active:status!=='Retired',image_path:path};
+  if(hasBrand)row.brand=$('a7').value.trim()||null;
   const{error}=await(n?sb.from('cameras').insert(row):sb.from('cameras').update(row).eq('id',c.dbid));if(error)throw error;
   if(!n&&c.image_path&&c.image_path!==path)sb.storage.from('camera-images').remove([c.image_path]);
   closeM();await loadData();draw();toast(n?'Camera added':'Camera updated')
@@ -181,7 +184,7 @@ function draw(){const live=D.cams.filter(x=>x.status!=='Retired'),c=s=>live.filt
  $('stats').innerHTML=[['Total units',live.length],['Available',c('Available')],['Rented out',c('Rented out')],['Maintenance',c('Maintenance')]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
  $('tb').innerHTML=D.cams.map((c,i)=>`<tr><td><div class="thumb" ${bgi(c.img)}>${c.img?'':'img'}</div></td><td>${esc(c.id)}</td><td style="max-width:140px">${esc(c.name)}</td><td>${esc(c.cat)}</td><td>${peso(c.day)}</td><td>${peso(c.week)}</td><td>${pill(c.status)}</td><td style="white-space:nowrap"><a class="lnk" data-e="${i}">Edit</a><span class="dot">·</span><a class="lnk" data-p="${i}">Change photo</a></td></tr>`).join('')}
 function form(i){const n=i<0,c=n?{id:'#ARC-',name:'',cat:'',day:'',week:'',status:'Available',img:''}:{...D.cams[i]};
- modal(`<h3>${n?'Add camera':'Edit camera'}</h3><div class="g2"><label class="fld f2">Camera name<input id="a1" value="${esc(c.name)}"></label><label class="fld">ID<input id="a2" value="${esc(c.id)}"${n?'':' disabled'}></label><label class="fld">Category<input id="a3" value="${esc(c.cat)}"></label><label class="fld">₱ / day<input id="a4" type="number" min="0" value="${c.day}"></label><label class="fld">₱ / 7+ days<input id="a5" type="number" min="0" value="${c.week}"></label><label class="fld f2">Status<select id="a6">${['Available','Maintenance','Retired'].map(s=>`<option${s===c.status?' selected':''}>${s}</option>`).join('')}</select></label><div class="f2" style="display:flex;gap:12px;align-items:center"><div class="thumb" id="pv" style="width:80px;height:60px" ${bgi(c.img)}>${c.img?'':'img'}</div><button type="button" class="btn o sm" id="up">Upload photo</button></div></div><p id="er" style="color:#a3262f;font-size:12px;margin-top:8px"></p><div class="mact"><button class="btn sm" id="sv">Save</button>${n?'':'<button class="btn o sm" id="dl" style="color:#a3262f">Delete</button>'}<button class="btn o sm" id="cn">Cancel</button></div>`);
+ modal(`<h3>${n?'Add camera':'Edit camera'}</h3><div class="g2"><label class="fld f2">Camera name<input id="a1" value="${esc(c.name)}"></label><label class="fld">ID<input id="a2" value="${esc(c.id)}"${n?'':' disabled'}></label><label class="fld">Category<input id="a3" value="${esc(c.cat)}"></label><label class="fld">Brand<input id="a7" value="${esc(c.brand||'')}" placeholder="${hasBrand?'e.g. Canon, Sony, DJI':'Run camera-brand.sql first'}"${hasBrand?'':' disabled'}></label><label class="fld">₱ / day<input id="a4" type="number" min="0" value="${c.day}"></label><label class="fld">₱ / 7+ days<input id="a5" type="number" min="0" value="${c.week}"></label><label class="fld f2">Status<select id="a6">${['Available','Maintenance','Retired'].map(s=>`<option${s===c.status?' selected':''}>${s}</option>`).join('')}</select></label><div class="f2" style="display:flex;gap:12px;align-items:center"><div class="thumb" id="pv" style="width:80px;height:60px" ${bgi(c.img)}>${c.img?'':'img'}</div><button type="button" class="btn o sm" id="up">Upload photo</button></div></div><p id="er" style="color:#a3262f;font-size:12px;margin-top:8px"></p><div class="mact"><button class="btn sm" id="sv">Save</button>${n?'':'<button class="btn o sm" id="dl" style="color:#a3262f">Delete</button>'}<button class="btn o sm" id="cn">Cancel</button></div>`);
  $('up').onclick=()=>pickImg(d=>{c.img=d;$('pv').style.backgroundImage=`url('${d}')`;$('pv').textContent=''});$('cn').onclick=closeM;
  $('sv').onclick=()=>saveCam(c,n);
  if(!n)$('dl').onclick=()=>delCam(c)}
