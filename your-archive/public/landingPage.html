@@ -249,15 +249,6 @@ html{scroll-behavior:smooth}
  </div>
 </section>
 
-<section class="alt cta">
- <div class="wrap">
-  <span class="eyebrow">Private Ledger Access</span>
-  <h2 style="margin:4px 0 8px">Reserve Your Next Commission</h2>
-  <p style="color:var(--mut);max-width:520px">Receive private notifications when rare optical glass (Noctilux f/0.95, Hasselblad CF lenses, Master Anamorphics) enters our vault rotation.</p>
-  <form onsubmit="return joinLedger(event)"><input type="email" placeholder="curator@production.com" aria-label="Email" required><button class="btn">Join Archive Ledger</button></form>
-  <small>Discreet monthly dispatches. Zero commodity marketing.</small>
- </div>
-</section>
 
 <footer>
  <div><span class="logo">Your Archive</span>© 2024 Your Archive. Museum-Grade Optical Equipment &amp; Curatorial Rental Vault. All Rights Reserved.</div>
@@ -331,9 +322,6 @@ async function loadAll(){
  }catch(e){console.error('Could not load from Supabase; showing sample content.',e)}
  buildCar();drawCams();drawCls();
 }
-async function joinLedger(e){e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
- const{error}=await sb.from('newsletter_subscribers').insert({email:f.querySelector('input').value.trim()});
- const ok=!error||error.code==='23505';b.textContent=ok?'You’re on the ledger':'Try again';b.disabled=ok;return false}
 
 /* ---------- carousel ---------- */
 const stage=$('stage'),dots=$('dots'),hero=$('hero'),DUR=4000;
