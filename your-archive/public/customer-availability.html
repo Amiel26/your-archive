@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Camera availability — Your Archive</title>
+<title>Book a camera · Your Archive</title>
 <script src="site-nav.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="customer-auth.js"></script>
@@ -68,12 +68,29 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:v
 .cal .c.s{background:var(--mar);color:#fff}.cal .c.s small{color:#f3d3de}.cal .c.z{background:transparent;cursor:default;border-color:#f7e6ea}
 .lg{display:flex;gap:18px;font-size:12px;margin-top:20px;flex-wrap:wrap}.lg i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px;background:#fffafb}
 @media(max-width:700px){.cal .c{min-height:56px;padding:4px}.cal .c small{font-size:9px}}</style></head><body>
-<header id="site-nav"></header><div class="wrap"><div class="eyebrow" style="color:var(--mut)">CHECK BEFORE YOU BOOK</div><h1 style="margin:4px 0 0">Camera availability</h1>
-<div class="chips" id="chips" style="margin:22px 0 28px"></div>
+<header id="site-nav"></header><div class="wrap"><div class="eyebrow" style="color:var(--mut)">BOOK A CAMERA</div><h1 style="margin:4px 0 0">Pick your dates</h1>
+<ol class="steps" id="steps"><li data-st="1"><b>1</b>Choose dates</li><li data-st="2"><b>2</b>Choose a camera</li><li><b>3</b>Reserve &amp; verify</li></ol>
 <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start" class="lay">
-<div class="cc"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><h2 id="mt" style="font-size:26px"></h2><div style="display:flex;gap:8px"><button class="btn o sm" id="pv" aria-label="Previous month">‹</button><button class="btn o sm" id="nx" aria-label="Next month">›</button></div></div>
-<div class="cal" id="cal"></div><div class="lg"><span><i></i>Available</span><span><i style="background:var(--mar);border-color:var(--mar)"></i>Your selection</span><span><i style="background:#f6cfdb"></i>Reserved</span><span><i style="background:#f6e9ec"></i>Past</span></div></div>
-<div class="cc" id="panel"></div></div></div><style>@media(max-width:860px){.lay{grid-template-columns:1fr!important}}</style>
+<div class="cc" id="calbox"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><h2 id="mt" style="font-size:26px"></h2><div style="display:flex;gap:8px"><button class="btn o sm" id="pv" aria-label="Previous month">‹</button><button class="btn o sm" id="nx" aria-label="Next month">›</button></div></div>
+<div class="cal" id="cal"></div><div class="lg"><span><i></i>Cameras free</span><span><i style="background:var(--mar);border-color:var(--mar)"></i>Your dates</span><span><i style="background:#f6cfdb"></i>Fully booked</span><span><i style="background:#f6e9ec"></i>Past</span></div></div>
+<div class="cc" id="camsbox" hidden></div>
+<div class="cc" id="panel"></div></div></div><style>@media(max-width:860px){.lay{grid-template-columns:1fr!important}}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:20px 0 26px;flex-wrap:wrap}
+.steps li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 14px 5px 5px}
+.steps li b{width:22px;height:22px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink)}
+.steps li.on{color:var(--ink);border-color:var(--mar);font-weight:500}.steps li.on b{background:var(--mar);color:#fff}
+.steps li.done{cursor:pointer}.steps li.done b{background:#e9c3d0}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.camc{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.camc:hover{border-color:var(--mar)}
+.camc.on{border-color:var(--mar);box-shadow:0 0 0 2px var(--mar)}
+.camc.off{cursor:not-allowed;opacity:.55}
+.camc .ph{height:130px;background:#fff center/contain no-repeat;background-origin:content-box;padding:12px;border-bottom:1px solid #f4dde3}
+.camc .bd{padding:10px 12px 12px}
+.camc .bd small{display:block;font-size:10px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.camc .bd b{display:block;font-size:14px;margin:2px 0 4px}
+.camc .st{font-size:11px;margin-top:6px}.camc .st.ok{color:#2f7a4a}.camc .st.no{color:#a3262f}
+</style>
 <script>
 const TODAY=new Date(Date.now()+8*36e5).toISOString().slice(0,10),KEY='yourArchive.rental.v1';
 const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -148,50 +165,91 @@ function adminGuard(){if(!D.session.admin)location.replace('admin-sign-in.html')
 topnav('Availability');
 
 const P=new URLSearchParams(location.search);
-let cid=null,y=+TODAY.slice(0,4),m=+TODAY.slice(5,7)-1,stage=0,s=null,e=null,ranges=[],ready=false;
-const busy=d=>ranges.some(r=>r.s<=d&&d<=r.e);
-// Booked days for one camera. The database returns ranges like "[2026-11-30,2026-12-01)" (end not included).
-async function loadRanges(){ranges=[];const c=D.cams.find(x=>x.id===cid);if(!c||!c.dbid)return;
- const{data,error}=await sbCust.rpc('camera_booked_ranges',{p_camera_id:c.dbid});
- if(error){toast('Could not load availability: '+error.message);return}
- ranges=(data||[]).map(r=>{const q=String(r.during).match(/(\d{4}-\d{2}-\d{2}),(\d{4}-\d{2}-\d{2})/);return q?{s:q[1],e:addD(q[2],-1)}:null}).filter(Boolean)}
+let y=+TODAY.slice(0,4),m=+TODAY.slice(5,7)-1,step=1,stage=0,s=null,e=null,cid=null,R={},ready=false,loadErr='';
+const want=P.get('cam')||(D.draft&&D.draft.cam)||null; // camera the customer came from, if any
+// Booked days per camera. The database returns ranges like "[2026-11-30,2026-12-01)" (end not included).
+const parseR=data=>(data||[]).map(r=>{const q=String(r.during).match(/(\d{4}-\d{2}-\d{2}),(\d{4}-\d{2}-\d{2})/);return q?{s:q[1],e:addD(q[2],-1)}:null}).filter(Boolean);
+async function loadRanges(c){const{data,error}=await sbCust.rpc('camera_booked_ranges',{p_camera_id:c.dbid});if(error)throw error;R[c.id]=parseR(data)}
+async function loadAll(){R={};await Promise.all(D.cams.map(loadRanges))}
+const busyFor=(id,d)=>(R[id]||[]).some(r=>r.s<=d&&d<=r.e);
+const freeRange=(id,a,b)=>{for(let d=a;d<=b;d=addD(d,1))if(busyFor(id,d))return false;return true};
+const freeOn=d=>D.cams.filter(c=>!busyFor(c.id,d)).length;
+const anyFree=(a,b)=>D.cams.some(c=>freeRange(c.id,a,b));
 const yr=d=>d.slice(0,4);
 const lab=(a,b)=>fd(a,b).replace('–',' – ');
+const times=(a,b)=>a===b?'7:00 AM – 11:00 PM, '+fd(a,a):'Starts 7:00 AM '+fd(a,a)+' · ends 11:00 PM '+fd(b,b);
 function persist(){D.draft={cam:cid,s,e};save()}
-function draw(){
- if(!ready){$('cal').innerHTML='<p style="padding:30px;color:var(--mut);grid-column:1/-1">Loading availability…</p>';$('panel').innerHTML='';return}
- if(!D.cams.length){$('chips').innerHTML='';$('cal').innerHTML='<p style="padding:30px;color:var(--mut);grid-column:1/-1">No cameras are available to book right now.</p>';$('panel').innerHTML='';return}
- $('chips').innerHTML=D.cams.map(c=>`<button class="chip${c.id===cid?' on':''}" data-c="${c.id}">${esc(c.name.replace('DJI ',''))} · ${peso(c.day)}/day</button>`).join('');
+function steps(){$$('#steps li[data-st]').forEach(li=>{const n=+li.dataset.st;li.className=n===step?'on':n<step?'done':''})}
+function draw(){steps();
+ const msg=t=>{$('cal').innerHTML='<p style="padding:30px;color:var(--mut);grid-column:1/-1">'+t+'</p>';$('panel').innerHTML=''};
+ if(!ready)return msg('Loading availability…');
+ if(loadErr)return msg('Could not load availability: '+esc(loadErr)+'. Please refresh the page.');
+ if(!D.cams.length)return msg('No cameras are available to book right now.');
+ $('calbox').hidden=step!==1;$('camsbox').hidden=step!==2;
+ document.querySelector('h1').textContent=step===1?'Pick your dates':'Pick a camera';
+ if(step===1)drawCal();else drawCams();panel()}
+function drawCal(){
  $('mt').textContent=MONF[m]+' '+y;
- const first=new Date(Date.UTC(y,m,1)).getUTCDay(),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ $('pv').disabled=y*12+m<=+TODAY.slice(0,4)*12+(+TODAY.slice(5,7)-1);
+ const first=new Date(Date.UTC(y,m,1)).getUTCDay(),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),tot=D.cams.length;
  let h=['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>`<div class="h">${d}</div>`).join('');
  for(let i=0;i<Math.ceil((first+dim)/7)*7;i++){const d=i-first+1;if(d<1||d>dim){h+='<div class="c z"></div>';continue}
-  const x=iso(new Date(Date.UTC(y,m,d))),past=x<TODAY,rs=!past&&busy(x),sl=s&&x>=s&&x<=e;
-  const cl=sl?'s':past?'p':rs?'r':'',t=sl?'Selected':past?'':rs?'Reserved':x===TODAY?'Today':'Available';
-  h+=`<div class="c ${cl}" data-d="${x}"><b>${d}</b><small>${x===TODAY&&!sl&&!rs?'Today':t}</small></div>`}
- $('cal').innerHTML=h;panel()}
-function panel(){const c=cam(cid),u=cu();let h=`<div class="eyebrow" style="color:var(--mut)">YOUR SELECTION</div><h2 style="font-size:30px;margin:4px 0 16px">${esc(c.name)}</h2>`;
- if(!s)h+='<p style="color:var(--mut);font-size:13px;margin-bottom:16px">Click a start date, then a later date for the end of your rental. A single click is a 1-day rental.</p>';
- else{const n=nd(s,e),t=price(c,n),dn=Math.round(t/2);
-  h+=`<div class="rowl" style="border-color:var(--line)"><span style="color:var(--ink)">${lab(s,e)}, ${yr(e)}<div style="font-size:11px;color:#4a6a9a;margin-top:2px">${n===1?'7:00 AM – 11:00 PM, '+fd(s,s):'Starts 7:00 AM '+fd(s,s)+' · ends 11:00 PM '+fd(e,e)}</div></span><span style="text-align:right;color:var(--ink)"><b>${n}</b><br>${n===1?'day':'days'}</span></div>
-  <div class="rowl" style="border:0"><span style="color:var(--ink)">${n<7?peso(c.day)+' × '+n+' day'+(n>1?'s':''):'Weekly rate applied ('+n+' days)'}</span><b>${peso(t)}</b></div><div class="rowl" style="border:0"><span style="color:var(--ink)">50% down payment</span><b>${peso(dn)}</b></div><div class="rowl" style="border:0;margin-bottom:10px"><span style="color:var(--ink)">Security deposit</span><b>${peso(1000)}</b></div>`}
- h+=`<button class="btn full" id="rs"${s?'':' disabled style="opacity:.55;cursor:not-allowed"'}>${u?'Reserve these dates →':'Sign in or create account to reserve'}</button><p style="font-size:11px;color:var(--mut);margin-top:12px">You can browse and pick dates without an account. You sign in only when you reserve, then verify and pay.</p>`;
+  const x=iso(new Date(Date.UTC(y,m,d))),past=x<TODAY,n=past?0:freeOn(x),full=!past&&!n,sl=s&&x>=s&&x<=e;
+  const cl=sl?'s':past?'p':full?'r':'';
+  const t=sl?'Selected':past?'':full?'Fully booked':(x===TODAY?'Today · ':'')+(n===tot?'All free':n+' of '+tot+' free');
+  h+=`<div class="c ${cl}" data-d="${x}"><b>${d}</b><small>${t}</small></div>`}
+ $('cal').innerHTML=h}
+function drawCams(){const n=nd(s,e);
+ const list=D.cams.map(c=>({c,ok:freeRange(c.id,s,e)})).sort((a,b)=>b.ok-a.ok);
+ const free=list.filter(x=>x.ok).length;
+ $('camsbox').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px"><h2 style="font-size:24px">${free} camera${free===1?'':'s'} free for ${esc(lab(s,e))}</h2><a class="lnk b" id="chg" style="cursor:pointer;font-size:13px">← Change dates</a></div>
+ <div class="cams">${list.map(({c,ok})=>`<button type="button" class="camc${c.id===cid?' on':''}${ok?'':' off'}" data-c="${esc(c.id)}"${ok?'':' aria-disabled="true"'}>
+  <div class="ph"${c.img?` style="background-image:url('${esc(c.img)}')"`:''}></div>
+  <div class="bd"><small>${esc(c.cat||'Camera')}</small><b>${esc(c.name)}</b><span style="font-size:13px">${peso(price(c,n))} <span style="color:var(--mut);font-size:11px">for ${n} day${n>1?'s':''}</span></span>
+  <div class="st ${ok?'ok':'no'}">${ok?'✓ Free on your dates':'Booked on some of these days'}</div></div></button>`).join('')}</div>`}
+function panel(){const u=cu();let h='';
+ if(step===1){
+  h=`<div class="eyebrow" style="color:var(--mut)">YOUR DATES</div>`;
+  if(!s)h+='<p style="color:var(--mut);font-size:13px;margin:10px 0 16px">Click a start date, then a later date for the end of your rental. A single click is a 1-day rental. Each day shows how many cameras are still free.</p>';
+  else{const n=nd(s,e);h+=`<h2 style="font-size:28px;margin:4px 0 12px">${lab(s,e)}, ${yr(e)}</h2><div class="rowl" style="border-color:var(--line)"><span style="color:var(--ink)">${times(s,e)}</span><b>${n} day${n>1?'s':''}</b></div><div style="height:14px"></div>`}
+  h+=`<button class="btn full" id="nxt"${s?'':' disabled style="opacity:.55;cursor:not-allowed"'}>Next: see available cameras →</button>`;
+  if(want&&D.cams.some(c=>c.id===want))h+=`<p style="font-size:11px;color:var(--mut);margin-top:12px">You were looking at <b>${esc(cam(want).name)}</b>. We'll show whether it's free on your dates.</p>`;
+ }else{const n=nd(s,e);
+  h=`<div class="eyebrow" style="color:var(--mut)">YOUR SELECTION</div><h2 style="font-size:26px;margin:4px 0 12px">${cid?esc(cam(cid).name):'Choose a camera'}</h2>
+  <div class="rowl" style="border-color:var(--line)"><span style="color:var(--ink)">${lab(s,e)}, ${yr(e)}<div style="font-size:11px;color:#4a6a9a;margin-top:2px">${times(s,e)}</div></span><span style="text-align:right;color:var(--ink)"><b>${n}</b><br>${n===1?'day':'days'}</span></div>`;
+  if(cid){const c=cam(cid),t=price(c,n);
+   h+=`<div class="rowl" style="border:0"><span style="color:var(--ink)">${n<7?peso(c.day)+' × '+n+' day'+(n>1?'s':''):'Weekly rate applied ('+n+' days)'}</span><b>${peso(t)}</b></div><div class="rowl" style="border:0"><span style="color:var(--ink)">50% down payment</span><b>${peso(Math.round(t/2))}</b></div><div class="rowl" style="border:0;margin-bottom:10px"><span style="color:var(--ink)">Security deposit</span><b>${peso(1000)}</b></div>`}
+  else h+='<p style="color:var(--mut);font-size:13px;margin:12px 0 16px">Pick one of the cameras that is free on your dates.</p>';
+  h+=`<button class="btn full" id="rs"${cid?'':' disabled style="opacity:.55;cursor:not-allowed"'}>${u?'Reserve this camera →':'Sign in or create account to reserve'}</button>`}
+ h+='<p style="font-size:11px;color:var(--mut);margin-top:12px">You can browse and pick dates without an account. You sign in only when you reserve, then verify and pay.</p>';
  $('panel').innerHTML=h}
-$('cal').onclick=ev=>{const c=ev.target.closest('.c[data-d]');if(!c)return;const x=c.dataset.d;if(x<TODAY||busy(x)){toast(x<TODAY?'That date has passed':'That day is already reserved');return}
- if(stage===1&&x>s){let ok=true;for(let d=s;d<=x;d=addD(d,1))if(busy(d)){ok=false;break}if(!ok){toast('That range includes a reserved day');return}e=x;stage=0}else{s=e=x;stage=1}persist();draw()};
-$('chips').onclick=async ev=>{const b=ev.target.closest('[data-c]');if(!b||b.dataset.c===cid)return;cid=b.dataset.c;s=e=null;stage=0;persist();ready=false;draw();await loadRanges();ready=true;draw()};
+function goStep(n){step=n;if(n===2&&cid&&!freeRange(cid,s,e))cid=null;persist();draw();window.scrollTo({top:0,behavior:'smooth'})}
+$('cal').onclick=ev=>{const c=ev.target.closest('.c[data-d]');if(!c)return;const x=c.dataset.d;
+ if(x<TODAY)return toast('That date has passed');
+ if(!freeOn(x))return toast('Every camera is booked that day');
+ if(stage===1&&x>s){if(!anyFree(s,x))return toast('No single camera is free for all of those days. Try a shorter range');e=x;stage=0}else{s=e=x;stage=1}
+ persist();draw()};
 $('pv').onclick=()=>{m--;if(m<0){m=11;y--}draw()};$('nx').onclick=()=>{m++;if(m>11){m=0;y++}draw()};
-$('panel').onclick=ev=>{if(ev.target.id==='rs'&&s){if(ranges.length&&(()=>{for(let d=s;d<=e;d=addD(d,1))if(busy(d))return true})())return toast('Those dates were just taken. Please pick again');persist();location.href=cu()?'customer-reservation-form.html':'customer-sign-in-create-account.html#create'}};
+$('steps').onclick=ev=>{const li=ev.target.closest('li.done');if(li)goStep(+li.dataset.st)};
+$('camsbox').onclick=ev=>{if(ev.target.closest('#chg'))return goStep(1);const b=ev.target.closest('[data-c]');if(!b)return;
+ if(b.classList.contains('off'))return toast(cam(b.dataset.c).name+' is booked on some of those days');
+ cid=b.dataset.c;persist();draw()};
+$('panel').onclick=async ev=>{
+ if(ev.target.id==='nxt'&&s){if(want&&!cid&&freeRange(want,s,e))cid=want;goStep(2);return}
+ if(ev.target.id==='rs'&&cid){const b=ev.target;b.disabled=true;b.textContent='Checking…';
+  try{await loadRanges(cam(cid))}catch(x){}
+  if(!freeRange(cid,s,e)){toast('Those dates were just taken for this camera. Please pick again');cid=null;persist();draw();return}
+  persist();location.href=cu()?'customer-reservation-form.html':'customer-sign-in-create-account.html#create'}};
 draw();
 (async()=>{
  D.cams=[]; // only real cameras from Supabase, never the sample list
  await loadCams();
  if(await syncCustomer()){location.reload();return}
- const want=P.get('cam')||(D.draft&&D.draft.cam);
- cid=D.cams.some(c=>c.id===want)?want:(D.cams[0]&&D.cams[0].id);
- if(D.draft&&D.draft.cam===cid&&D.draft.s&&D.draft.s>=TODAY){s=D.draft.s;e=D.draft.e}
- await loadRanges();
- if(s&&(()=>{for(let d=s;d<=e;d=addD(d,1))if(busy(d))return true})()){s=e=null;toast('Your earlier dates are no longer free. Please pick again')}
+ try{await loadAll()}catch(x){loadErr=x.message||String(x)}
+ if(D.draft&&D.draft.s&&D.draft.s>=TODAY){s=D.draft.s;e=D.draft.e||s;
+  if(!anyFree(s,e)){s=e=null;toast('Your earlier dates are no longer free. Please pick again')}
+  else{const a=D0(s);y=a.getUTCFullYear();m=a.getUTCMonth()}}
+ if(want&&D.cams.some(c=>c.id===want))cid=want;
  ready=true;draw();
 })();
 </script></body></html>

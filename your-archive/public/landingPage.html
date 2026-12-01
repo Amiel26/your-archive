@@ -89,6 +89,9 @@ nav .acts .gh{display:inline-block}
 .arch .sm{min-height:212px}
 .arch .cap{padding:14px;width:100%;background:linear-gradient(transparent,rgba(30,15,22,.65));font-size:11px}
 .arch .cap b{display:block;font-family:var(--serif);font-weight:400;font-size:16px}
+.arch a.big,.arch a.sm{text-decoration:none;background-size:cover;background-position:center;transition:transform .35s}
+.arch a.big:hover,.arch a.sm:hover{transform:translateY(-3px)}
+.arch-more{display:inline-block;margin-top:16px;font-size:12px;color:var(--acc)}
 @media(max-width:760px){.arch{grid-template-columns:1fr}.arch .big{grid-row:auto;min-height:320px}}
 /* classes */
 .tile{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(192,98,138,.1)}
@@ -197,7 +200,7 @@ html{scroll-behavior:smooth}
   <span class="eyebrow">Commission Provenance</span>
   <h2 style="margin:4px 0 6px">The Photographic Archive</h2>
   <p style="color:var(--mut);margin-bottom:26px;max-width:560px">Selected editorial spreads, stills, and high fashion journals captured by resident creators utilizing equipment dispatched from our vaults.</p>
-  <div class="arch">
+  <div class="arch" id="arch">
    <div class="big g1"><div class="cap"><b>Vogue Italia Commission · 'Terra Nova'</b>Photographed by Elena Vance in Palermo, Sicily · Shot on Hasselblad 907X 50C 38mm f/2.8</div></div>
    <div class="sm g4"><div class="cap"><b>Brutalist Geometry Series</b>Kyoto Pavilion by M. Takahashi · Leica M11 Monochrom 50mm f/1.4</div></div>
    <div class="sm g7"><div class="cap"><b>Documentary Feature 'Dune Light'</b>Cinematography by Marcus Bell · ARRI Mini LF, Cooke Anamorphic /i</div></div>
@@ -292,7 +295,21 @@ let st=JSON.parse(JSON.stringify(DEF)); // sample content, shown only if Supabas
 const save=()=>{};
 const STATUS_OUT={available:'Available Now',maintenance:'In Service',retired:'Retired'},STATUS_IN={'Available Now':'available','In Service':'maintenance','Retired':'retired'};
 const pub=(b,p)=>p?sb.storage.from(b).getPublicUrl(p).data.publicUrl:'';
+// Up to 3 published stills: ones the admin marked "Show on home page" first, then the newest
+async function loadArch(){
+ const{data,error}=await sb.from('photos').select('*,cameras(name)').eq('status','published').order('created_at',{ascending:false}).limit(40);
+ if(error||!data){console.error('Could not load archive photos',error);return}
+ const pics=data.filter(p=>p.storage_path&&!/video|motion/i.test(p.media_type||'')).sort((a,b)=>(!!b.featured)-(!!a.featured)).slice(0,3);
+ if(!pics.length)return; // keep the sample tiles
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const G=['g1','g4','g7'];
+ document.getElementById('arch').innerHTML=pics.map((p,i)=>{const u=pub('photo-archive',p.storage_path);
+  return `<a class="${i?'sm':'big'} ${G[i]}" href="photoArchive.html" style="background-image:url('${esc(u)}')"><div class="cap"><b>${esc(p.title||'Untitled')}</b>${p.cameras&&p.cameras.name?'Shot on '+esc(p.cameras.name):'From the archive'}</div></a>`}).join('');
+ if(pics.length===1)document.getElementById('arch').style.gridTemplateColumns='1fr';
+ if(!document.querySelector('.arch-more'))document.getElementById('arch').insertAdjacentHTML('afterend','<a class="arch-more" href="photoArchive.html">See the whole Photography Archive →</a>');
+}
 async function loadAll(){
+ loadArch();
  try{
   const[s,c,t]=await Promise.all([
    sb.from('hero_slides').select('*').order('sort_order').order('created_at'),
