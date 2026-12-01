@@ -221,7 +221,7 @@ const sb=window.supabase.createClient('https://hvuckkuixbpuclgrniot.supabase.co'
 const pub=(b,p)=>p?sb.storage.from(b).getPublicUrl(p).data.publicUrl:'';
 const G=['g1','g2','g3','g4','g5','g6','g7'];
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2800)}
-$('yr').textContent=new Date().getFullYear();
+if($('yr'))$('yr').textContent=new Date().getFullYear();
 
 let PHOTOS=[],CAMS=[],TUTS=[],fc='',fm='all',list=[],cur=0,showAll=false;
 

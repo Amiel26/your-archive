@@ -55,7 +55,18 @@
 #site-nav .sn-btn.line{background:#fff;color:#2b1d24;border:1px solid #f1d3e0}
 #site-nav .sn-btn.line:hover{border-color:#c0628a}
 #site-nav a:focus-visible,#site-nav button:focus-visible{outline:2px solid #d4789c;outline-offset:2px}
-@media(max-width:960px){#site-nav .sn-links{order:3;width:100%;overflow-x:auto;gap:20px;padding-bottom:2px}}`;
+@media(max-width:960px){#site-nav .sn-links{order:3;width:100%;overflow-x:auto;gap:20px;padding-bottom:2px}}
+#site-footer{display:block;margin:60px 0 0;padding:44px 6vw 30px;background:#fdf1f5;border-top:1px solid #f1d3e0;font:13px/1.5 Inter,system-ui,sans-serif;color:#7a6470;text-align:left}
+#site-footer .sf{display:flex;justify-content:space-between;gap:30px 48px;flex-wrap:wrap;max-width:none;margin:0}
+#site-footer .sf-brand{flex:0 1 320px;width:320px;max-width:100%;padding:0}
+#site-footer .sf-logo{display:block;font:italic 400 22px/1 "Playfair Display",Georgia,serif;color:#2b1d24;text-decoration:none;margin:0 0 10px;letter-spacing:0}
+#site-footer .sf-brand p{margin:0;padding:0;max-width:none;font:400 12px/1.6 Inter,system-ui,sans-serif;letter-spacing:0;color:#8a7480}
+#site-footer .sf-cols{display:flex;gap:28px 56px;flex-wrap:wrap}
+#site-footer .sf-col b{display:block;font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b0507a;margin:0 0 12px}
+#site-footer .sf-col a{display:block;color:#7a6470;text-decoration:none;font-size:13px;padding:3px 0;transition:color .2s}
+#site-footer .sf-col a:hover{color:#c0628a}
+#site-footer .sf-bot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:30px;padding-top:16px;border-top:1px solid #f1d3e0;font-size:11px;color:#8a7480}
+#site-footer a:focus-visible{outline:2px solid #d4789c;outline-offset:2px}`;
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
@@ -96,6 +107,28 @@
           `<a class="sn-btn fill" href="customer-availability.html">Book a Camera</a>` +
         `</div>` +
       `</div>`;
+    footer(!!u);
+  }
+
+  // The one footer for every customer page. Replaces a page's own <footer>, or adds one at the end.
+  function footer(loggedIn) {
+    let f = document.getElementById('site-footer');
+    if (!f) {
+      const old = [...document.querySelectorAll('body > footer')].pop();
+      f = document.createElement('footer'); f.id = 'site-footer';
+      if (old) old.replaceWith(f); else document.body.appendChild(f);
+    }
+    const col = (t, items) => `<div class="sf-col"><b>${t}</b>${items.map(([l, h]) => `<a href="${h}">${l}</a>`).join('')}</div>`;
+    f.innerHTML =
+      `<div class="sf">` +
+        `<div class="sf-brand"><a class="sf-logo" href="landingPage.html">Your Archive</a><p>Camera rental for creators. Pick-up or Lalamove delivery. Two valid IDs and a signed contract to book.</p></div>` +
+        `<div class="sf-cols">` +
+          col('Rent', [['Cameras', 'cameraRent.html'], ['Availability', 'customer-availability.html'], ['Book a camera', 'customer-availability.html']]) +
+          col('Help', [['How to Rent', 'customer-how-to-rent.html'], ['FAQ', 'customer-faq.html'], ['Terms &amp; Conditions', 'customer-terms.html']]) +
+          col('Explore', [['Photography Archive', 'photoArchive.html'], loggedIn ? ['My Reservations', 'customer-my-reservations.html'] : ['Log in', 'customer-sign-in-create-account.html#login']]) +
+        `</div>` +
+      `</div>` +
+      `<div class="sf-bot"><span>© ${new Date().getFullYear()} Your Archive. Camera rental.</span><span>Questions? <a href="customer-faq.html" style="color:inherit;text-decoration:underline">Read the FAQ</a></span></div>`;
   }
 
   const initials = n => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
