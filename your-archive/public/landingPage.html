@@ -121,7 +121,7 @@ nav .acts .gh{display:inline-block}
 .quote .st{color:var(--acc);letter-spacing:3px;margin-bottom:10px}
 .quote p{font-family:var(--serif);font-style:italic;font-size:16px;line-height:1.55;margin-bottom:16px}
 .who{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;font-size:12px}
-.who i{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#f0b8cd)}
+.who i{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#f0b8cd) center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font:600 12px var(--sans,Inter,sans-serif);font-style:normal}
 .who small{display:block;color:var(--mut);font-size:11px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 /* cta */
@@ -238,14 +238,11 @@ html{scroll-behavior:smooth}
  </div>
 </section>
 
-<section>
+<section id="voices" hidden>
  <div class="wrap">
-  <span class="eyebrow">Verified Creator Praises</span>
+  <span class="eyebrow">From our renters</span>
   <h2 style="margin:4px 0 24px">Voices from the Set</h2>
-  <div class="grid2">
-   <div class="quote"><div class="st">★★★★★</div><p>"When shooting high-end jewelry for Cartier, sensor micro-cleanliness is non-negotiable. Your Archive dispatched a Hasselblad X2D with a pristine inspection log. The camera was utterly flawless."</p><div class="who"><i></i><div>Camille de la Tour<small>Editorial Director, Studio Vendôme Paris</small></div></div></div>
-   <div class="quote"><div class="st">★★★★★</div><p>"We chartered our crew into the Scottish Highlands for a BBC documentary. The ARRI Mini LF package was sealed in a custom storm flight case with backup lithium blocs. Not a single hitch in freezing drizzle."</p><div class="who"><i></i><div>Alasdair Mackay, BSC<small>Documentary Cinematographer, National Geographic</small></div></div></div>
-  </div>
+  <div class="grid2" id="quotes"></div>
  </div>
 </section>
 
@@ -307,8 +304,17 @@ async function loadArch(){
  if(pics.length===1)document.getElementById('arch').style.gridTemplateColumns='1fr';
  if(!document.querySelector('.arch-more'))document.getElementById('arch').insertAdjacentHTML('afterend','<a class="arch-more" href="photoArchive.html">See the whole Photography Archive →</a>');
 }
+// Reviews the admin has published (admin → Photo Archive → Reviews). Hidden if there are none.
+async function loadQuotes(){
+ const{data,error}=await sb.from('testimonials').select('quote,name,role,rating,photo_path').eq('is_published',true).order('sort_order').order('created_at');
+ if(error||!data||!data.length)return;
+ const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+ document.getElementById('quotes').innerHTML=data.map(q=>{const r=Math.max(1,Math.min(5,q.rating||5)),u=pub('site-media',q.photo_path);
+  return `<div class="quote"><div class="st" aria-label="${r} out of 5 stars">${'★'.repeat(r)}<span style="opacity:.25">${'★'.repeat(5-r)}</span></div><p>“${e(q.quote)}”</p><div class="who"><i${u?` style="background-image:url('${e(u)}')"`:''}>${u?'':e(ini(q.name))}</i><div>${e(q.name)}${q.role?`<small>${e(q.role)}</small>`:''}</div></div></div>`}).join('');
+ document.getElementById('voices').hidden=false}
 async function loadAll(){
- loadArch();
+ loadArch();loadQuotes();
  try{
   const[s,c,t]=await Promise.all([
    sb.from('hero_slides').select('*').eq('is_published',true).order('sort_order').order('created_at'),
