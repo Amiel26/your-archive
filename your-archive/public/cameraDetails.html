@@ -182,7 +182,6 @@ a.btn.go{text-align:center;display:block}a.btn.go.off{opacity:.5;pointer-events:
 <main>
  <div><span class="badge">MUSEUM SPECIMEN</span></div>
  <h1 id="nm">Loading…</h1>
- <p class="lede" id="ld"></p>
 
  <div class="panel">
   <div class="main"><div class="view p1" id="view"></div><span class="ser" id="ser"></span></div>
@@ -298,7 +297,7 @@ async function init(){
  const cat=cam.categories?cam.categories.name:'Camera',avail=cam.status==='available';
  $('crumb').innerHTML='Vault / '+esc(cat)+' / <b>'+esc(cam.name)+'</b>';
  $('stat').innerHTML='STATUS: '+(avail?'AVAILABLE FOR BOOKING':'CURRENTLY IN SERVICE')+' &nbsp;&nbsp; ARCHIVE SPECIMEN #'+esc(cam.code);
- $('nm').textContent=cam.name;$('ld').textContent=cam.description||cam.subtitle||'';
+ $('nm').textContent=cam.name;
  $('ser').textContent='ID: #'+cam.code+(cam.condition_grade!=null?'  |  GRADE: ARCHIVE MINT '+cam.condition_grade:'');
  const cta=$('cta');
  if(avail)cta.href='customer-availability.html?cam='+encodeURIComponent('#'+cam.code);else{cta.classList.add('off');cta.textContent='Currently in service'}
