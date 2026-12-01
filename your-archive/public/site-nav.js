@@ -88,7 +88,7 @@
     const em = D && D.session && D.session.cust;
     const u = em && (D.custs || []).find(c => c.email === em);
     const here = current();
-    const links = u ? LINKS.concat([['My Reservations', 'customer-my-reservations.html']]) : LINKS;
+    const links = LINKS; // My Reservations lives in the account menu (name button), not the top links
     host.innerHTML =
       `<div class="sn" role="navigation" aria-label="Main">` +
         `<a class="sn-logo" href="landingPage.html">Your Archive</a>` +
