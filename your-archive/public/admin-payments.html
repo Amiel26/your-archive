@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<link rel="preconnect" href="https://hvuckkuixbpuclgrniot.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Payments &amp; Deposits — Your Archive</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
@@ -152,7 +156,7 @@ function draw(){
  $('tb').innerHTML=D.pays.map((p,i)=>{const a=p.st==='Awaiting proof'?['Verify receipt','v',1]:p.st==='Refund due'?['Release','r',1]:['View','d',0];
   return `<tr><td>${p.ref}</td><td>${esc(p.cust)}</td><td>${esc(p.type)}</td><td>${esc(p.method)}</td><td>${peso(p.amt)}</td><td>${pill(p.st)}</td><td><a class="lnk${a[2]?' b':''}" data-a="${a[1]}" data-i="${i}">${a[0]}</a></td></tr>`}).join('')}
 function view(p,i,verify){modal(`<h3>${verify?'Verify receipt':'Payment '+p.ref}</h3>${[['Reference',p.ref],['Customer',p.cust],['Type',p.type],['Method',p.method],['Amount',peso(p.amt)],['Status',p.st]].map(x=>`<div class="rowl"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}${verify?'<div class="phbox" id="rc" style="height:120px;margin-top:14px">'+(p.proof?'Loading receipt…':'No receipt uploaded')+'</div>':''}<div class="mact">${verify?'<button class="btn sm" id="ap">Approve payment</button><button class="btn o sm" id="rj">Reject</button>':''}<button class="btn o sm" id="cl">Close</button></div>`);$('cl').onclick=closeM;
-if(verify&&p.proof)sb.storage.from('payment-proofs').createSignedUrl(p.proof,300).then(({data})=>{if(data){const b=$('rc');b.style.height='auto';b.innerHTML='<img src="'+data.signedUrl+'" alt="Receipt" style="max-width:100%;max-height:340px;border-radius:8px">'}});
+if(verify&&p.proof)sb.storage.from('payment-proofs').createSignedUrl(p.proof,300).then(({data})=>{if(data){const b=$('rc');b.style.height='auto';b.innerHTML='<img loading="lazy" decoding="async" src="'+data.signedUrl+'" alt="Receipt" style="max-width:100%;max-height:340px;border-radius:8px">'}});
  if(verify){$('ap').onclick=()=>review(p,true);$('rj').onclick=()=>review(p,false)}}
 $('tb').onclick=e=>{const a=e.target.closest('a');if(!a)return;const p=D.pays[+a.dataset.i];
  if(a.dataset.a==='v')view(p,0,true);else if(a.dataset.a==='r'){release(p)}else view(p,0,false)};

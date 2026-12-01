@@ -25,7 +25,7 @@
   };
 
   const CSS = `
-#site-nav{position:sticky;top:0;z-index:40;background:rgba(253,241,245,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #f1d3e0;font-family:Inter,system-ui,sans-serif}
+#site-nav{position:sticky;top:0;z-index:40;background:#fdf1f5;border-bottom:1px solid #f1d3e0;font-family:Inter,system-ui,sans-serif}
 #site-nav .sn{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;padding:14px 6vw;flex-wrap:wrap;max-width:none;margin:0}
 #site-nav a{color:inherit;text-decoration:none}
 #site-nav .sn-logo{font:italic 400 20px/1 "Playfair Display",Georgia,serif;color:#2b1d24;white-space:nowrap}

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://hvuckkuixbpuclgrniot.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Archive — Museum-Grade Camera Rental</title>
@@ -35,10 +39,11 @@ nav .acts .gh{display:inline-block}
 .hero p.sub{color:var(--mut);max-width:520px;margin:14px auto 36px}
 .stage{position:relative;height:430px;perspective:1400px;margin:0 auto;max-width:1100px;touch-action:pan-y;user-select:none}
 .slide{position:absolute;left:50%;top:0;width:min(440px,78vw);background:var(--card);border-radius:14px;padding:10px 10px 14px;text-align:left;
- box-shadow:0 18px 50px rgba(192,98,138,.18);transition:transform .9s cubic-bezier(.22,.8,.25,1),opacity .9s,filter .9s;cursor:pointer;will-change:transform}
+ box-shadow:0 6px 18px rgba(192,98,138,.10);transition:transform .9s cubic-bezier(.22,.8,.25,1),opacity .9s;cursor:pointer;will-change:transform;backface-visibility:hidden}
+.slide.on{box-shadow:0 18px 50px rgba(192,98,138,.18)}
 .slide .ph{height:230px;border-radius:10px;position:relative;overflow:hidden}
 .slide .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%)}
-.slide.on .ph::after{animation:sheen 3.2s ease-in-out infinite 1s}
+.hero.inview .slide.on .ph::after{animation:sheen 3.2s ease-in-out 2 1s}
 @keyframes sheen{60%,100%{transform:translateX(120%)}}
 .tag{position:absolute;top:10px;left:10px;font-size:9px;letter-spacing:.14em;background:#fff;color:var(--ink);padding:3px 8px;border-radius:99px;z-index:2}
 .slide h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:12px 6px 2px}
@@ -145,7 +150,7 @@ footer ul{display:flex;gap:18px;list-style:none;flex-wrap:wrap}
 .tag{text-transform:uppercase}
 .card .ph,.tile .ph{position:relative}
 .card .ph.noimg::before{content:"◎";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--line)}
-.vplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;font-size:16px;animation:ring 2.4s infinite}
+.vplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;font-size:16px;animation:ring 2.4s 3}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(212,120,156,.6)}70%,100%{box-shadow:0 0 0 14px rgba(212,120,156,0)}}
 .tile .ph[data-v]{cursor:pointer}
 .mdl{position:fixed;inset:0;background:rgba(43,29,36,.7);display:none;align-items:center;justify-content:center;z-index:60;padding:4vw;overflow:auto}
@@ -174,6 +179,7 @@ nav ul a:hover{color:#c0628a}
 nav ul a.cur{color:#8e3a5d;border-bottom-color:currentColor}
 html{scroll-behavior:smooth}
 [id]{scroll-margin-top:70px}
+section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 700px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -352,14 +358,14 @@ function render(){
   el.style.transform=`translateX(calc(-50% + ${o*w*.62}px)) translateZ(${-a*140}px) rotateY(${-o*28}deg) scale(${o===0?1:.86})`;
   el.style.opacity=a>2?0:a===2?.45:o===0?1:.8;
   el.style.zIndex=10-a;
-  el.style.filter=o===0?'none':'saturate(.85) blur('+(a*.6)+'px)';
+  el.style.visibility=a>2?'hidden':'visible'; // far cards are not drawn at all
   el.style.pointerEvents=a>2?'none':'auto';
  });
  dotEls.forEach((d,i)=>{d.classList.remove('on');if(i===cur){void d.offsetWidth;d.classList.add('on')}});
 }
 function go(i){if(!N)return;cur=(i+N)%N;render();restart()}
 const paused=()=>hero.classList.contains('paused')||document.querySelector('.mdl.open');
-function restart(){clearTimeout(timer);if(N>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!paused())timer=setTimeout(()=>go(cur+1),DUR)}
+function restart(){clearTimeout(timer);if(N>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!paused()&&heroSeen&&!document.hidden)timer=setTimeout(()=>go(cur+1),DUR)}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 stage.addEventListener('mouseenter',()=>{hero.classList.add('paused');clearTimeout(timer)});
 stage.addEventListener('mouseleave',()=>{hero.classList.remove('paused');restart()});
@@ -370,7 +376,11 @@ const lb=$('lb');
 function openLB(s){const b=$('lbbox');b.className='box '+s.g;b.style.background=s.img?`url('${s.img}') center/contain no-repeat #1d1217`:'';$('lbcap').textContent=s.h+' — '+s.c;lb.classList.add('open')}
 lb.onclick=()=>lb.classList.remove('open');
 dots.style.setProperty('--dur',DUR+'ms');
-window.addEventListener('resize',render);
+let rz=0;window.addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(render)});
+// Only animate while the carousel is on screen and the tab is visible
+var heroSeen=true; // var: may be read before this line runs
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;hero.classList.toggle('inview',heroSeen);if(heroSeen)restart();else clearTimeout(timer)}).observe(hero);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else restart()});
 
 /* ---------- vault ---------- */
 // Brand: the admin's value, or the first word of the name (EOS → Canon)

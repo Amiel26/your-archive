@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://hvuckkuixbpuclgrniot.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Photography Archive — Your Archive</title>
@@ -220,6 +224,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sb=window.supabase.createClient('https://hvuckkuixbpuclgrniot.supabase.co','sb_publishable_N0vMPc14oH2cCaZQAmiAKg_Sk08bOEM');
 const pub=(b,p)=>p?sb.storage.from(b).getPublicUrl(p).data.publicUrl:'';
 const G=['g1','g2','g3','g4','g5','g6','g7'];
+// Resize an image file in the browser before uploading. Keeps the original if it is already small or not decodable.
+function shrink(file,max,q){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){res({blob:file,type:file.type});return}
+ const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));URL.revokeObjectURL(u);
+  if(s===1&&file.size<1.5e6){res({blob:file,type:file.type});return}
+  const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  c.toBlob(b=>res(b?{blob:b,type:'image/jpeg'}:{blob:file,type:file.type}),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);res({blob:file,type:file.type})};im.src=u})}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2800)}
 if($('yr'))$('yr').textContent=new Date().getFullYear();
 
@@ -281,7 +291,8 @@ $('sf').onsubmit=async e=>{e.preventDefault();const f=$('sfile').files[0],t=$('s
  b.disabled=true;b.textContent='Uploading…';
  try{
   const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg',path=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
-  const up=await sb.storage.from('photo-submissions').upload(path,f,{contentType:f.type});if(up.error)throw up.error;
+  const small=await shrink(f,2000,.86); // long edge 2000px, JPEG: faster upload, faster archive
+  const up=await sb.storage.from('photo-submissions').upload(path,small.blob,{contentType:small.type});if(up.error)throw up.error;
   const{error}=await sb.rpc('submit_photo',{p_title:t,p_camera_id:cam,p_path:path});
   if(error){sb.storage.from('photo-submissions').remove([path]);throw error}
   $('sf').reset();$('sm').classList.remove('open');toast('Thanks! Your photo was sent for review.');

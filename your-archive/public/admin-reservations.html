@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<link rel="preconnect" href="https://hvuckkuixbpuclgrniot.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>All Reservations — Your Archive</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
@@ -258,7 +262,7 @@ async function viewExtra(r){
 }
 // Click a photo to see it large; click again or press Escape to close
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#mdl [data-big]');if(!a)return;e.preventDefault();
- const o=document.createElement('div');o.className='vbig';o.innerHTML=`<p>${esc(a.dataset.cap||'')} · click anywhere to close · <a href="${esc(a.dataset.big)}" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">open in new tab</a></p><img src="${esc(a.dataset.big)}" alt="">`;
+ const o=document.createElement('div');o.className='vbig';o.innerHTML=`<p>${esc(a.dataset.cap||'')} · click anywhere to close · <a href="${esc(a.dataset.big)}" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">open in new tab</a></p><img loading="lazy" decoding="async" src="${esc(a.dataset.big)}" alt="">`;
  o.onclick=ev=>{if(ev.target.tagName!=='A')o.remove()};document.body.appendChild(o)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.vbig');if(o){o.remove();e.stopImmediatePropagation()}}},true);
 function contact(ref){const r=R(ref),c=cust(r.cust);modal(`<h3>Contact ${esc(r.cust)}</h3><p style="font-size:13px;color:var(--mut);margin-bottom:10px">${esc(c?c.mobile:'')} · ${esc(sn(r.cam))} was due ${fd(r.s,r.e)}</p><textarea id="msg" rows="4">Hi ${esc(r.cust.split(' ')[0])}, your rental ${r.ref} (${esc(sn(r.cam))}) is overdue. Please return it as soon as possible. Late fees may apply.</textarea><div class="mact"><button class="btn sm" id="sd">Send reminder</button><button class="btn o sm" id="cl">Cancel</button></div>`);$('sd').onclick=()=>{closeM();toast('Reminder sent to '+(c?c.mobile:''))};$('cl').onclick=closeM}

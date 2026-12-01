@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://hvuckkuixbpuclgrniot.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camera details — Your Archive</title>
@@ -24,7 +28,7 @@ nav ul{display:flex;gap:22px;list-style:none;font-size:12px;color:var(--mut)}
 .crumbs{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 6vw;font-size:11px;color:var(--mut);background:var(--bg2);border-bottom:1px solid var(--line)}
 .crumbs b{color:var(--ink);font-weight:500}
 .crumbs .st{font-size:10px;letter-spacing:.08em}
-.crumbs .st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;animation:pulse 2s infinite}
+.crumbs .st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;animation:pulse 2s ease-in-out 3}
 @keyframes pulse{50%{opacity:.3}}
 .layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:28px;padding:28px 6vw 60px;max-width:1280px;margin:0 auto}
 @media(max-width:960px){.layout{grid-template-columns:1fr}}
@@ -53,7 +57,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,38px);margi
 .vhead span:last-child{color:var(--mut)}
 .vid{height:300px;border-radius:10px;position:relative;background:linear-gradient(135deg,#7a5149,#b98274 45%,#3b2a2f);overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18px}
 .vid::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(30,15,22,.75))}
-.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:var(--acc);border:0;color:#fff;font-size:20px;cursor:pointer;z-index:2;box-shadow:0 0 0 0 rgba(212,120,156,.6);animation:ring 2.4s infinite}
+.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:var(--acc);border:0;color:#fff;font-size:20px;cursor:pointer;z-index:2;box-shadow:0 0 0 0 rgba(212,120,156,.6);animation:ring 2.4s 3}
 @keyframes ring{70%{box-shadow:0 0 0 18px rgba(212,120,156,0)}}
 .vid h3,.vid p{position:relative;z-index:1}
 .vid h3{font-family:var(--serif);font-weight:400;font-size:20px}
@@ -309,7 +313,7 @@ async function init(){
   sb.from('camera_images').select('image_path').eq('camera_id',cam.id).order('sort_order'),
   sb.from('photos').select('id,title,storage_path').eq('camera_id',cam.id).eq('status','published').order('created_at',{ascending:false})]);
  const imgs=[pub('camera-images',cam.image_path),...((ex.data||[]).map(x=>pub('camera-images',x.image_path)))].filter(Boolean);
- const show=u=>{$('view').className='view';$('view').style.background='#fff';$('view').innerHTML=u?`<img src="${u}" alt="${esc(cam.name)}">`:ICON};
+ const show=u=>{$('view').className='view';$('view').style.background='#fff';$('view').innerHTML=u?`<img fetchpriority="high" decoding="async" src="${u}" alt="${esc(cam.name)}">`:ICON};
  show(imgs[0]||'');
  if(imgs.length>1){const th=$('thumbs');th.innerHTML=imgs.map((u,i)=>`<button class="${i?'':'on'}" style="background-image:url('${u}')" aria-label="View ${i+1}"></button>`).join('');
   [...th.children].forEach((b,i)=>b.onclick=()=>{[...th.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');show(imgs[i])})}

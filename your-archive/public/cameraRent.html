@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://hvuckkuixbpuclgrniot.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Archive – Archival Vault & Rental Catalog</title>
@@ -151,7 +155,7 @@ function draw(){
  $('units').textContent=cams.length+' Units Available';
  $('grid').innerHTML=l.length?l.map(({c,i})=>`<article class="card">
   <div class="photo${c.img?' has':''}"><div class="tags"><span>${esc(c.brand)}</span><span>${esc(c.kind)}</span><span>${esc(c.status)}</span></div>
-   ${c.img?`<img src="${c.img}" alt="${esc(c.name)}">`:ICON}</div>
+   ${c.img?`<img loading="lazy" decoding="async" src="${c.img}" alt="${esc(c.name)}">`:ICON}</div>
   <div class="body">
    <div class="top"><span>ID: ${esc(c.id)}</span><b><small>from</small> ₱${pr(Rates.tiers(c).l)} <small>/day</small></b></div>
    <h4>${esc(c.name)}</h4><p>${esc(c.sub)}</p>
