@@ -10,7 +10,7 @@
 <title>Camera details — Your Archive</title>
 <script src="site-nav.js"></script>
 <script src="rates.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fdf1f5;--bg2:#fbe8f0;--card:#fff;--ink:#2b1d24;--mut:#8a7480;--acc:#d4789c;--accd:#b0507a;--line:#f1d3e0;
 --serif:"Playfair Display",Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
@@ -74,7 +74,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,38px);margi
 .proof:hover .ph{transform:scale(1.02)}
 .proof .top{text-align:center;font-family:var(--serif);color:var(--mut);font-size:13px}
 .proof b{display:block;font-size:12px}
-.proof small{font-family:var(--mono);font-size:10px;color:var(--mut)}
+.proof small{font-family:var(--sans);font-size:11px;color:var(--mut)}
 /* specs */
 .specs{margin-top:34px}
 .specs>p{font-size:12px;color:var(--mut);margin:4px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -82,7 +82,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,38px);margi
 .row:first-of-type{border-radius:12px 12px 0 0}.row:last-child{border-radius:0 0 12px 12px;border:0}
 .row b{display:block;font-weight:500;font-size:13px}
 .row small{color:var(--mut);font-size:11px}
-.row span{font-family:var(--mono);font-size:11px;text-align:right}
+.row span{font-family:var(--sans);font-size:13px;color:#5d4a54;text-align:right}
 @media(max-width:560px){.row{grid-template-columns:1fr}.row span{text-align:left}}
 /* kit */
 .kit{margin-top:28px}
@@ -116,8 +116,9 @@ aside{position:sticky;top:70px;align-self:start;display:flex;flex-direction:colu
 .add.on{border-color:var(--accd)}
 .add input{accent-color:var(--accd);margin-top:3px}
 .add .t{flex:1;font-size:11px;font-weight:500}.add .t small{display:block;font-weight:400;color:var(--mut);font-size:10px}
-.add em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--accd);white-space:nowrap}
-.sum{font-family:var(--mono);font-size:11px;color:#5d4a54;border-top:1px solid var(--line);padding-top:12px}
+.add em{font-style:normal;font-family:var(--sans);font-size:11px;font-weight:500;color:var(--accd);white-space:nowrap}
+.sum{font-family:var(--sans);font-size:13px;color:#5d4a54;border-top:1px solid var(--line);padding-top:12px}
+.sum span:last-child{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .sum div{display:flex;justify-content:space-between;margin-bottom:6px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;font-family:var(--serif)}
 .tot span{font-size:16px}.tot b{font-size:28px;font-weight:500;color:var(--accd)}
