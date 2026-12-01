@@ -61,7 +61,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:v
 <script src="admin-auth.js"></script>
 </head><body>
 <div class="adm"><aside class="side"><div class="logo">Your Archive</div><small>ADMIN</small><a href="admin-reservations.html" class="on">Reservations</a><a href="admin-calendar.html">Calendar</a><a href="admin-camera-inventory.html">Camera inventory</a><a href="admin-customers.html">Customers</a><a href="admin-payments.html">Payments</a><a href="admin-photo-archive.html">Photo archive</a><a class="out" id="logout" href="#">Log out</a></aside><main><div class="hd"><div><h1>All Reservations</h1></div><button class="btn" id="wk">+ Walk-in booking</button></div><div class="stats" id="stats"></div>
-<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin-bottom:18px"><input id="q" placeholder="Search customer, camera or ref"><select id="fs"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Out now</option><option>Overdue</option><option>Returned</option><option>Cancelled</option><option>Rejected</option></select><select id="fm"><option value="">All months</option><option value="2026-10">Oct 2026</option><option value="2026-11" selected>Nov 2026</option><option value="2026-12">Dec 2026</option></select></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin-bottom:18px"><input id="q" placeholder="Search customer, camera or ref"><select id="fs"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Out now</option><option>Overdue</option><option>Returned</option><option>Cancelled</option><option>Rejected</option><option>Expired</option></select><select id="fm"><option value="">All months</option></select></div>
 <div class="tblw"><table class="tbl"><thead><tr><th>Ref</th><th>Customer</th><th>Camera</th><th>Dates</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div></main></div>
 <script>
 const TODAY=new Date(Date.now()+8*36e5).toISOString().slice(0,10),KEY='yourArchive.rental.v1';
@@ -139,23 +139,42 @@ function adminGuard(){if(!D.session.admin)location.replace('admin-sign-in.html')
 const sb=window.sbAdmin; // signed-in admin client from admin-auth.js
 const DBST={Confirmed:'confirmed','Out now':'active',Returned:'returned',Cancelled:'cancelled',Rejected:'rejected'};
 async function loadData(){
- const[c,p,r]=await Promise.all([
+ const[c,p,r,y]=await Promise.all([
   sb.from('cameras').select('id,code,name,day_rate,week_rate').order('created_at'),
   sb.from('profiles').select('id,full_name,phone').eq('role','customer'),
-  sb.from('admin_reservations').select('*').neq('raw_status','expired')]);
+  sb.from('admin_reservations').select('*'),
+  sb.from('admin_payments').select('*')]);
  const err=c.error||p.error||r.error;if(err){toast('Could not load data: '+err.message);return}
  D.cams=c.data.map(x=>({dbid:x.id,id:'#'+x.code,name:x.name,abbr:x.name,lens:'',cat:'',day:+x.day_rate,week:+x.week_rate,status:'Available',img:''}));
  D.custs=p.data.map(x=>({dbid:x.id,name:x.full_name||'(no name)',mobile:x.phone||'—',email:'',id:'',bookings:0,spent:0,checks:[],prior:0,address:''}));
- D.res=r.data.map(x=>({dbid:x.id,ref:x.ref,cust:x.customer_name,cam:'#'+x.camera_code,s:x.start_date,e:x.end_date,total:+x.total,pay:x.payment_label,st:x.status_label,mode:x.fulfillment_mode,addr:x.delivery_address,ext:x.extension_days,contract:x.contract_path,uid:x.user_id}));
+ D.res=r.data.map(x=>({dbid:x.id,ref:x.ref,cust:x.customer_name,cam:'#'+x.camera_code,s:x.start_date,e:x.end_date,total:+x.total,pay:x.payment_label,st:x.status_label,mode:x.fulfillment_mode,addr:x.delivery_address,ext:x.extension_days,contract:x.contract_path,uid:x.user_id,raw:x.raw_status}));
+ D.res.forEach(r=>{if(r.raw==='expired'&&!/expired/i.test(r.st||''))r.st='Expired'});
+ // Payment column from the same records the Payments page shows
+ if(y.error)toast('Could not load payments: '+y.error.message);
+ const by={};(y.data||[]).forEach(x=>{(by[x.ref]=by[x.ref]||[]).push({type:x.type_label||'',amt:+x.amount||0,st:x.status_label||''})});
+ D.res.forEach(r=>{r.payList=by[r.ref]||[];r.payInfo=payInfo(r)});
+ // month list
+ const ms=[...new Set(D.res.map(r=>r.s.slice(0,7)))].sort().reverse(),cur=$('fm').value;
+ $('fm').innerHTML='<option value="">All months</option>'+ms.map(m=>{const d=new Date(m+'-01T00:00:00Z');return `<option value="${m}">${d.toLocaleString('en',{month:'short',timeZone:'UTC'})} ${m.slice(0,4)}</option>`}).join('');
+ if(ms.includes(cur))$('fm').value=cur;
 }
 
+// Sums the rental payments (not the deposit) that the owner has verified, and flags receipts waiting to be checked
+const isDep=t=>/deposit/i.test(t)&&!/down/i.test(t),isRefund=t=>/refund/i.test(t);
+function payInfo(r){const L=r.payList;if(!L.length)return{label:r.pay||'No payment yet',sub:''};
+ const paid=L.filter(p=>p.st==='Paid'&&!isDep(p.type)&&!isRefund(p.type)).reduce((a,p)=>a+p.amt,0);
+ const wait=L.filter(p=>p.st==='Awaiting proof'),dep=L.find(p=>isDep(p.type)&&!isRefund(p.type));
+ const label=paid>=r.total&&r.total>0?'Fully paid':paid>0?peso(paid)+' of '+peso(r.total):wait.length?'Receipt to verify':'Unpaid';
+ const sub=[wait.length&&paid>0?wait.length+' receipt'+(wait.length>1?'s':'')+' to verify':'',dep?'Deposit: '+(dep.st||'—').toLowerCase():''].filter(Boolean).join(' · ');
+ return{label,sub}}
+const payCell=r=>{const i=r.payInfo||{label:r.pay,sub:''};return esc(i.label)+(i.sub?`<div style="font-size:11px;color:${/verify/.test(i.sub)?'#b06a10':'var(--mut)'}">${esc(i.sub)}</div>`:'')};
 const R=ref=>D.res.find(r=>r.ref===ref),P0=new URLSearchParams(location.search);
-$('q').value=P0.get('q')||'';if(P0.get('q'))$('fm').value='';
+$('q').value=P0.get('q')||'';
 function stats(){const c=s=>D.res.filter(r=>r.st===s).length;$('stats').innerHTML=[['Pending',c('Pending')],['Confirmed',c('Confirmed')],['Out now',c('Out now')],['Overdue',c('Overdue')]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}
 function draw(){const q=$('q').value.toLowerCase(),st=$('fs').value,mo=$('fm').value;
  const rows=D.res.filter(r=>(!q||(r.cust+sn(r.cam)+r.ref).toLowerCase().includes(q))&&(!st||r.st===st)&&(!mo||r.s.startsWith(mo))).sort((a,b)=>b.ref.localeCompare(a.ref));
  $('tb').innerHTML=rows.map(r=>{const a={Pending:['Approve','approve'],'Out now':['Mark returned','ret'],Overdue:['Contact','contact']}[r.st];
-  return `<tr><td>${r.ref}</td><td><b>${esc(r.cust)}</b></td><td>${esc(sn(r.cam))}</td><td>${fd(r.s,r.e)}</td><td>${peso(r.total)}</td><td>${r.pay}</td><td>${pill(r.st)}</td><td style="white-space:nowrap">${a?`<a class="lnk b" data-a="${a[1]}" data-r="${r.ref}">${a[0]}</a><span class="dot">·</span>`:''}<a class="lnk" data-a="view" data-r="${r.ref}">View</a></td></tr>`}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--mut)">No reservations found.</td></tr>';stats()}
+  return `<tr><td>${r.ref}</td><td><b>${esc(r.cust)}</b></td><td>${esc(sn(r.cam))}</td><td>${fd(r.s,r.e)}</td><td>${peso(r.total)}</td><td>${payCell(r)}</td><td>${pill(r.st)}</td><td style="white-space:nowrap">${a?`<a class="lnk b" data-a="${a[1]}" data-r="${r.ref}">${a[0]}</a><span class="dot">·</span>`:''}<a class="lnk" data-a="view" data-r="${r.ref}">View</a></td></tr>`}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--mut)">No reservations found.</td></tr>';stats()}
 async function extAct(fn,r){const{error}=await sb.rpc(fn,{p_booking:r.dbid});closeM();if(error)return toast(error.message);await loadData();draw();toast('Extension updated')}
 async function setSt(r,st){const{error}=await sb.rpc('admin_set_booking_status',{p_booking:r.dbid,p_status:DBST[st]});
  if(error){toast(error.message);return false}
@@ -176,7 +195,7 @@ function view(ref){const r=R(ref);const acts={Pending:[['Approve','Confirmed'],[
  </style>
  <h3>Reservation ${esc(r.ref)}</h3>
  <div class="vsec" style="margin-top:4px">Booking</div>
- ${row('Camera',esc(sn(r.cam)))}${row('Dates',esc(fd(r.s,r.e)+' ('+nd(r.s,r.e)+' day'+(nd(r.s,r.e)>1?'s':'')+')'))}${row('Total',peso(r.total))}${row('Payment',esc(r.pay))}${row('Status',esc(r.st))}
+ ${row('Camera',esc(sn(r.cam)))}${row('Dates',esc(fd(r.s,r.e)+' ('+nd(r.s,r.e)+' day'+(nd(r.s,r.e)>1?'s':'')+')'))}${row('Total',peso(r.total))}${row('Payment',payCell(r))}${row('Status',esc(r.st))}
  ${row('Pick-up / delivery',esc((r.mode||'—')+(r.mode==='Delivery'&&r.addr?' — '+r.addr:'')))}
  <div id="vbk"></div>
  ${r.ext?`<p style="font-size:12px;color:#8a5a10;margin-top:10px">Extension requested: +${r.ext} day${r.ext>1?'s':''} <a class="lnk b" id="xa">Approve</a><span class="dot">·</span><a class="lnk" id="xd">Decline</a></p>`:''}
