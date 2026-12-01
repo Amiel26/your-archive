@@ -66,7 +66,7 @@ nav .acts .gh{display:inline-block}
 /* vault */
 .head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chip{font-size:11px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--mut);cursor:pointer}
+.chip{font:inherit;font-size:11px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--mut);cursor:pointer;transition:all .2s}.chip:hover{border-color:var(--acc);color:var(--ink)}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 8px 28px rgba(192,98,138,.1);transition:transform .3s}
@@ -189,7 +189,7 @@ html{scroll-behavior:smooth}
   <span class="eyebrow">The Collection</span>
   <h2>Curated Reserve Vault</h2>
   <p style="color:var(--mut);margin-top:6px">Calibrated optics inspected before every courier departure.</p>
-    <div class="chips"><span class="chip on">All Optical Vault (48)</span><span class="chip">Medium Format</span><span class="chip">Cinema Systems</span><span class="chip">Archival 35mm</span><span class="chip">Cooke &amp; Leica Glass</span></div>
+    <div class="chips" id="camChips" role="group" aria-label="Filter cameras"></div>
   <div class="grid3" id="camGrid" style="margin-top:28px">
   </div>
   <a class="more" href="cameraRent.html">See the full camera catalog →</a>
@@ -319,7 +319,7 @@ async function loadAll(){
   const err=s.error||c.error||t.error;if(err)throw err;
   st.slides=s.data.map((r,i)=>({dbid:r.id,t:r.tag,g:G[i%7],img:pub('site-media',r.image_path),image_path:r.image_path,h:r.title,m:r.credit||'',p:r.description||'',c:r.camera||'',l:r.lens_sensor||''}));
   st.cams=c.data.map((r,i)=>{const x=r.specs||[],a=n=>x[n]?x[n].label:'',v=n=>x[n]?x[n].value:'';
-   return{dbid:r.id,status:STATUS_OUT[r.status]||'Available Now',id:'#'+r.code,kind:r.categories?r.categories.name:'',name:r.name,sub:r.subtitle||'',g:G[i%7],img:pub('camera-images',r.image_path),image_path:r.image_path,day:r.day_rate,mid:r.rate_4_6,long:r.rate_7_plus,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
+   return{dbid:r.id,status:STATUS_OUT[r.status]||'Available Now',id:'#'+r.code,kind:r.categories?r.categories.name:'',brand:brandOf(r),name:r.name,sub:r.subtitle||'',g:G[i%7],img:pub('camera-images',r.image_path),image_path:r.image_path,day:r.day_rate,mid:r.rate_4_6,long:r.rate_7_plus,week:r.week_rate,a1:a(0),v1:v(0),a2:a(1),v2:v(1),a3:a(2),v3:v(2)}});
   st.classes=t.data.map((r,i)=>({dbid:r.id,dur:r.duration_label||'',cat:r.category||'',title:r.title,desc:r.description||'',inst:r.instructor||'',video:r.video_url||'',g:G[i%7],img:pub('site-media',r.cover_path),image_path:r.cover_path}));
  }catch(e){console.error('Could not load from Supabase; showing sample content.',e)}
  buildCar();drawCams();drawCls();
@@ -372,9 +372,19 @@ dots.style.setProperty('--dur',DUR+'ms');
 window.addEventListener('resize',render);
 
 /* ---------- vault ---------- */
+// Brand: the admin's value, or the first word of the name (EOS → Canon)
+function brandOf(r){if(r.brand&&String(r.brand).trim())return String(r.brand).trim();const w=String(r.name||'').trim().split(/\s+/)[0]||'';return w.toUpperCase()==='EOS'?'Canon':w}
+// Filter chips built from the real cameras: All, then each category, then each brand
+let camF='';
+function drawChips(){const el=$('camChips');if(!el)return;
+ const cnt=fn=>st.cams.filter(fn).length,kinds=[...new Set(st.cams.map(c=>c.kind).filter(Boolean))],brands=[...new Set(st.cams.map(c=>c.brand).filter(Boolean))].sort();
+ const chip=(v,l,n)=>`<button type="button" class="chip${camF===v?' on':''}" data-f="${esc(v)}" aria-pressed="${camF===v}">${esc(l)} (${n})</button>`;
+ el.innerHTML=chip('','All cameras',st.cams.length)+kinds.map(k=>chip('k:'+k,k,cnt(c=>c.kind===k))).join('')+brands.map(b=>chip('b:'+b,b,cnt(c=>c.brand===b))).join('');
+ el.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;camF=b.dataset.f;drawCams()}}
 function drawCams(){
- const g=$('camGrid');
- g.innerHTML=st.cams.map((c,i)=>`<article class="card"><div class="cardtop"><b>● ${esc(c.status)}</b><span>ID: ${esc(c.id)}</span></div><div class="ph ${c.img?'':c.g+' noimg'}"${bgc(c)}></div><div class="kind">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.sub)}</div>${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div class="spec"><span>${esc(c['a'+n])}</span><span>${esc(c['v'+n])}</span></div>`).join('')}<div style="margin-top:12px">${Rates.strip(c,{small:true})}</div><div class="price"><div><small>Per day, by rental length</small></div><button class="btn" onclick="location.href='cameraDetails.html?id=${c.dbid||''}'">Reserve Camera</button></div></article>`).join('');
+ drawChips();
+ const g=$('camGrid'),show=st.cams.filter(c=>!camF||(camF.startsWith('k:')?c.kind===camF.slice(2):c.brand===camF.slice(2)));
+ g.innerHTML=show.map((c,i)=>`<article class="card"><div class="cardtop"><b>● ${esc(c.status)}</b><span>ID: ${esc(c.id)}</span></div><div class="ph ${c.img?'':c.g+' noimg'}"${bgc(c)}></div><div class="kind">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.sub)}</div>${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div class="spec"><span>${esc(c['a'+n])}</span><span>${esc(c['v'+n])}</span></div>`).join('')}<div style="margin-top:12px">${Rates.strip(c,{small:true})}</div><div class="price"><div><small>Per day, by rental length</small></div><button class="btn" onclick="location.href='cameraDetails.html?id=${c.dbid||''}'">Reserve Camera</button></div></article>`).join('');
 }
 
 /* ---------- masterclasses / video ---------- */
