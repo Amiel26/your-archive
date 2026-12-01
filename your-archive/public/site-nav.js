@@ -50,8 +50,8 @@
 #site-nav .sn-mi:hover,#site-nav .sn-mi:focus-visible{background:#fdf1f5;color:#8e3a5d;outline:none}
 #site-nav .sn-mi.out{color:#a3262f;border-top:1px solid #f6e2ea;border-radius:0 0 6px 6px;margin-top:4px}
 #site-nav .sn-btn{display:inline-block;border-radius:6px;padding:8px 14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;line-height:1.2;transition:background .2s,border-color .2s;white-space:nowrap}
-#site-nav .sn-btn.fill{background:#d4789c;color:#fff;border:1px solid #d4789c}
-#site-nav .sn-btn.fill:hover{background:#c0628a;border-color:#c0628a}
+#site-nav .sn-btn.fill{background:#8e3a5d;color:#fff;border:1px solid #8e3a5d}
+#site-nav .sn-btn.fill:hover{background:#7a2f4f;border-color:#7a2f4f}
 #site-nav .sn-btn.line{background:#fff;color:#2b1d24;border:1px solid #f1d3e0}
 #site-nav .sn-btn.line:hover{border-color:#c0628a}
 #site-nav a:focus-visible,#site-nav button:focus-visible{outline:2px solid #d4789c;outline-offset:2px}
