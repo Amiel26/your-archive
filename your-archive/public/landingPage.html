@@ -67,6 +67,13 @@ nav .acts .gh{display:inline-block}
 .head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .chip{font:inherit;font-size:11px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--mut);cursor:pointer;transition:all .2s}.chip:hover{border-color:var(--acc);color:var(--ink)}
+.ddbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.dd{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 14px;transition:border-color .2s}
+.dd:hover,.dd:focus-within{border-color:var(--acc)}
+.dd span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.dd select{appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b0507a' stroke-width='1.5'/%3E%3C/svg%3E") right 8px center no-repeat;font:500 12px var(--sans,Inter,sans-serif);color:var(--ink);padding:5px 26px 5px 2px;cursor:pointer;max-width:220px}
+.dd select:focus{outline:none}
+.ddn{font-size:11px;color:var(--mut)}.ddn a{color:var(--acc)}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 8px 28px rgba(192,98,138,.1);transition:transform .3s}
@@ -189,7 +196,7 @@ html{scroll-behavior:smooth}
   <span class="eyebrow">The Collection</span>
   <h2>Curated Reserve Vault</h2>
   <p style="color:var(--mut);margin-top:6px">Calibrated optics inspected before every courier departure.</p>
-    <div class="chips" id="camChips" role="group" aria-label="Filter cameras"></div>
+    <div class="ddbar" id="camChips" role="group" aria-label="Filter cameras"></div>
   <div class="grid3" id="camGrid" style="margin-top:28px">
   </div>
   <a class="more" href="cameraRent.html">See the full camera catalog →</a>
@@ -374,16 +381,20 @@ window.addEventListener('resize',render);
 /* ---------- vault ---------- */
 // Brand: the admin's value, or the first word of the name (EOS → Canon)
 function brandOf(r){if(r.brand&&String(r.brand).trim())return String(r.brand).trim();const w=String(r.name||'').trim().split(/\s+/)[0]||'';return w.toUpperCase()==='EOS'?'Canon':w}
-// Filter chips built from the real cameras: All, then each category, then each brand
-let camF='';
+// Filters built from the real cameras: a Category dropdown and a Brand dropdown (they combine)
+let fK='',fB='';
 function drawChips(){const el=$('camChips');if(!el)return;
- const cnt=fn=>st.cams.filter(fn).length,kinds=[...new Set(st.cams.map(c=>c.kind).filter(Boolean))],brands=[...new Set(st.cams.map(c=>c.brand).filter(Boolean))].sort();
- const chip=(v,l,n)=>`<button type="button" class="chip${camF===v?' on':''}" data-f="${esc(v)}" aria-pressed="${camF===v}">${esc(l)} (${n})</button>`;
- el.innerHTML=chip('','All cameras',st.cams.length)+kinds.map(k=>chip('k:'+k,k,cnt(c=>c.kind===k))).join('')+brands.map(b=>chip('b:'+b,b,cnt(c=>c.brand===b))).join('');
- el.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;camF=b.dataset.f;drawCams()}}
+ const kinds=[...new Set(st.cams.map(c=>c.kind).filter(Boolean))].sort(),brands=[...new Set(st.cams.map(c=>c.brand).filter(Boolean))].sort();
+ const opt=(v,l,n,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}${n!==undefined?' ('+n+')':''}</option>`;
+ const n=st.cams.filter(c=>(!fK||c.kind===fK)&&(!fB||c.brand===fB)).length;
+ el.innerHTML=`<label class="dd"><span>Category</span><select id="fK">${opt('','All categories',undefined,fK)}${kinds.map(k=>opt(k,k,st.cams.filter(c=>c.kind===k).length,fK)).join('')}</select></label>
+  <label class="dd"><span>Brand</span><select id="fB">${opt('','All brands',undefined,fB)}${brands.map(x=>opt(x,x,st.cams.filter(c=>c.brand===x).length,fB)).join('')}</select></label>
+  <span class="ddn">${n} of ${st.cams.length} camera${st.cams.length===1?'':'s'}${fK||fB?' · <a href="#" id="fX">Clear</a>':''}</span>`;
+ $('fK').onchange=e=>{fK=e.target.value;drawCams()};$('fB').onchange=e=>{fB=e.target.value;drawCams()};
+ if($('fX'))$('fX').onclick=e=>{e.preventDefault();fK=fB='';drawCams()}}
 function drawCams(){
  drawChips();
- const g=$('camGrid'),show=st.cams.filter(c=>!camF||(camF.startsWith('k:')?c.kind===camF.slice(2):c.brand===camF.slice(2)));
+ const g=$('camGrid'),show=st.cams.filter(c=>(!fK||c.kind===fK)&&(!fB||c.brand===fB));
  g.innerHTML=show.map((c,i)=>`<article class="card"><div class="cardtop"><b>● ${esc(c.status)}</b><span>ID: ${esc(c.id)}</span></div><div class="ph ${c.img?'':c.g+' noimg'}"${bgc(c)}></div><div class="kind">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.sub)}</div>${[1,2,3].filter(n=>c['a'+n]).map(n=>`<div class="spec"><span>${esc(c['a'+n])}</span><span>${esc(c['v'+n])}</span></div>`).join('')}<div style="margin-top:12px">${Rates.strip(c,{small:true})}</div><div class="price"><div><small>Per day, by rental length</small></div><button class="btn" onclick="location.href='cameraDetails.html?id=${c.dbid||''}'">Reserve Camera</button></div></article>`).join('');
 }
 
