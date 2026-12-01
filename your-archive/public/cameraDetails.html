@@ -167,7 +167,9 @@ a.btn.go{text-align:center;display:block}a.btn.go.off{opacity:.5;pointer-events:
 .ml i{display:inline-block;width:9px;height:9px;border-radius:2px;background:#fdf6f9;border:1px solid var(--line);margin-right:4px;vertical-align:-1px}
 .ml i.r{background:#f6cfdb}.ml i.s{background:var(--accd);border-color:var(--accd)}
 .mhint{font-size:11px;color:var(--mut);text-align:center;margin-top:6px}
-</style></head>
+</style><style>.incg{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.incg li{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13px}
+.incg li i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accd);color:#fff;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}</style></head>
 <body>
 <header id="site-nav"></header>
 <div class="crumbs"><span id="crumb">Vault</span><span class="st" id="stat"></span></div>
@@ -186,6 +188,12 @@ a.btn.go{text-align:center;display:block}a.btn.go.off{opacity:.5;pointer-events:
  <div class="proofs" id="proofs" hidden>
   <div class="phead"><div><span class="eyebrow">Archival Proofs</span><h2 style="font-size:20px" id="pt"></h2></div><div><button id="pp" aria-label="Previous">‹</button><button id="pn" aria-label="Next">›</button></div></div>
   <div class="track" id="track"></div>
+ </div>
+
+ <div class="specs" id="incs" hidden>
+  <h2>What's Included</h2>
+  <p>Everything that comes with this rental. Please return every item with the camera.</p>
+  <ul class="incg" id="incl"></ul>
  </div>
 
  <div class="specs" id="specs" hidden>
@@ -292,6 +300,8 @@ async function init(){
  if(avail)cta.href='customer-availability.html?cam='+encodeURIComponent('#'+cam.code);else{cta.classList.add('off');cta.textContent='Currently in service'}
  calc();drawCal();
  loadRanges().then(()=>{calReady=true;drawCal()}).catch(e=>{$('mg').innerHTML='<p class="mload">Could not load availability. Please refresh.</p>'});
+ const inc=(Array.isArray(cam.inclusions)?cam.inclusions:[]).filter(Boolean);
+ if(inc.length){$('incs').hidden=false;$('incl').innerHTML=inc.map(x=>`<li><i aria-hidden="true">✓</i>${esc(x)}</li>`).join('')}
  const specs=Array.isArray(cam.specs)?cam.specs:[];
  if(specs.length){$('specs').hidden=false;$('rows').innerHTML=specs.map(x=>`<div class="row"><div><b>${esc(x.label)}</b></div><span>${esc(x.value)}</span></div>`).join('')}
  // photos: main image + extra camera_images
