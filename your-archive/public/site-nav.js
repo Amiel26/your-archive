@@ -25,11 +25,11 @@
   };
 
   const CSS = `
-#site-nav{position:sticky;top:0;z-index:40;background:#fdf1f5;border-bottom:1px solid #f1d3e0;font-family:Inter,system-ui,sans-serif}
+#site-nav{position:sticky;top:0;z-index:40;background:#f5dbe5;border-bottom:1px solid #e6b9cb;box-shadow:0 2px 12px rgba(142,58,93,.08);font-family:Inter,system-ui,sans-serif}
 #site-nav .sn{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;padding:14px 6vw;flex-wrap:wrap;max-width:none;margin:0}
 #site-nav a{color:inherit;text-decoration:none}
 #site-nav .sn-logo{font:italic 400 20px/1 "Playfair Display",Georgia,serif;color:#2b1d24;white-space:nowrap}
-#site-nav .sn-links{display:flex;gap:24px;font-size:13px;color:#7a6470}
+#site-nav .sn-links{display:flex;gap:24px;font-size:13px;color:#5e4753}
 #site-nav .sn-links a{padding:4px 0;border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s}
 #site-nav .sn-links a:hover{color:#c0628a}
 #site-nav .sn-links a.on{color:#8e3a5d;border-bottom-color:#8e3a5d;font-weight:500}
