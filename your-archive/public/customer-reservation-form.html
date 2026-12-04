@@ -74,7 +74,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e8b6c6;border-color:v
 </style>
 </head><body>
 <header id="site-nav"></header><div class="wrap" style="max-width:1120px"><div class="eyebrow">RESERVE</div><h1 style="margin:4px 0 24px">Reservation form</h1><div class="lay"><div style="display:flex;flex-direction:column;gap:20px">
-<section class="cc"><h3>1. Your details</h3><div class="g2"><label class="fld">Full name<input id="fn"></label><label class="fld">Contact number (GCash-registered)<input id="mb"></label><label class="fld f2">Address<input id="ad"></label><label class="fld">Facebook link<input id="fb" placeholder="facebook.com/..."></label><label class="fld">Instagram link<input id="ig" placeholder="instagram.com/..."></label></div></section>
+<section class="cc"><h3>1. Your details</h3><div class="g2"><label class="fld">Full name<input id="fn"></label><label class="fld">Contact number (GCash-registered)<input id="mb" type="tel" inputmode="numeric" maxlength="11" placeholder="09171234567"></label><label class="fld f2">Address<input id="ad"></label><label class="fld">Facebook link<input id="fb" placeholder="facebook.com/..."></label><label class="fld">Instagram link<input id="ig" placeholder="instagram.com/..."></label></div></section>
 <section class="cc"><h3>2. Rental</h3><div class="g2"><label class="fld">Camera model<select id="cm"></select></label><label class="fld">Purpose<input id="pu" placeholder="Travel photos"></label><div class="fld">Rental dates<div id="dt" style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:var(--ink);font-size:13px"></div></div><label class="fld">Preferred pick-up / return time<input id="tm" value="7:00 AM / 11:00 PM"></label></div><p style="font-size:12px;color:var(--mut);margin-top:12px">Not sure about dates? Check the <a href="customer-availability.html" style="text-decoration:underline">availability calendar</a> first.</p></section>
 <section class="cc"><h3>3. Pick-up or delivery</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px" id="modes"><div class="md on" data-m="Pick-up">Pick-up<small>Collect from Your Archive. Free.</small></div><div class="md" data-m="Delivery">Delivery via Lalamove<small>Booked by the owner. Delivery fee is paid by the renter.</small></div></div><label class="fld" id="dlw" style="display:none;margin-top:14px">Delivery address (for Lalamove)<input id="da" placeholder="House no., street, barangay, city"></label></section>
 <section class="cc"><h3>4. Verification</h3><div class="g2" id="ups"></div></section>
@@ -234,6 +234,7 @@ $('sm').onclick=async ev=>{const p=ev.target.closest('[data-p]');if(p){method=p.
  if(taken(dr.s,dr.e))return toast('Those dates are no longer available');
  if(mode==='Delivery'&&!$('da').value.trim())return toast('Please enter your delivery address');
  if(!$('fn').value.trim()||!$('mb').value.trim()||!$('ad').value.trim())return toast('Complete your name, number and address');
+ if(!mobOk($('mb').value))return $('mb').focus(),toast('Mobile number must be 11 digits, starting with 09');
  for(let i=0;i<4;i++)if(!files[i]&&!(prof.id_docs&&prof.id_docs[DK[i]]))return toast('Upload all 4 verification documents');
  if(!$('ck').checked)return toast('Please confirm you reviewed the contract');if(!signed)return toast('Please sign the contract');
  const btn=$('sb');btn.disabled=true;btn.textContent='Submitting…';
@@ -256,11 +257,15 @@ cv.onpointerup=()=>{dw=false};$('cs').onclick=()=>{cx.clearRect(0,0,cv.width,cv.
  const{data:{session}}=await sbCust.auth.getSession();
  const{data:p}=await sbCust.from('profiles').select('id,full_name,phone,address,facebook,instagram,id_docs,id_status').eq('id',session.user.id).maybeSingle();
  prof=p||{id:session.user.id};
- $('fn').value=prof.full_name||'';$('mb').value=prof.phone||'';$('ad').value=prof.address||'';$('fb').value=prof.facebook||'';$('ig').value=prof.instagram||'';
+ $('fn').value=prof.full_name||'';$('mb').value=String(prof.phone||'').replace(/\D/g,'').slice(0,11);$('ad').value=prof.address||'';$('fb').value=prof.facebook||'';$('ig').value=prof.instagram||'';
  dr=D.draft&&D.cams.some(c=>c.id===D.draft.cam)?D.draft:{cam:D.cams[0]?D.cams[0].id:'',s:null,e:null};
  $('cm').innerHTML=D.cams.map(c=>`<option value="${c.id}"${c.id===dr.cam?' selected':''}>${esc(c.name)}</option>`).join('');
  $$('.upl').forEach((l,i)=>{if(prof.id_docs&&prof.id_docs[DK[i]]){l.classList.add('ok');l.querySelector('span').textContent='✓ On file · choose a file to replace'}});
  await loadRanges();dates();sum()}
 (async()=>{await loadCams();if(await syncCustomer()){location.reload();return}
- const{data:{session}}=await sbCust.auth.getSession();if(!session){location.replace('customer-sign-in-create-account.html#login');return}init()})();
+ const{data:{session}}=await sbCust.auth.getSession();if(!session){location.replace('customer-sign-in-create-account.html?book=1#login');return}init()})();
+
+// Mobile numbers: digits only, exactly 11 (e.g. 09171234567)
+const mobOk=v=>/^09\d{9}$/.test(v);
+document.addEventListener('input',e=>{if(e.target.id==='mb'){const v=e.target.value.replace(/\D/g,'').slice(0,11);if(v!==e.target.value)e.target.value=v}});
 </script></body></html>

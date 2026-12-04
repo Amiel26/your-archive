@@ -243,7 +243,7 @@ $('panel').onclick=async ev=>{
  if(ev.target.id==='rs'&&cid){const b=ev.target;b.disabled=true;b.textContent='Checking…';
   try{await loadRanges(cam(cid))}catch(x){}
   if(!freeRange(cid,s,e)){toast('Those dates were just taken for this camera. Please pick again');cid=null;persist();draw();return}
-  persist();location.href=cu()?'customer-reservation-form.html':'customer-sign-in-create-account.html#create'}};
+  persist();location.href=cu()?'customer-reservation-form.html':'customer-sign-in-create-account.html?book=1#create'}};
 draw();
 (async()=>{
  D.cams=[]; // only real cameras from Supabase, never the sample list
